@@ -9,7 +9,10 @@ window.PuniKuku = window.PuniKuku || {};
   let selectedOrder = 'asc'; // 'asc' | 'desc' | 'random'
   let craftRoom = null;
   let craftPaletteTab = 'blocks';
+  let collectionTier = 'normal'; // 'miracle' | 'premium' | 'normal'
   let collectionFilter = 'all'; // 'all' | 'owned' | 'locked'
+  let collectionPage = 1;
+  const PAGE_SIZE = 30;
 
   // クイズ実行中の状態
   let quiz = null;
@@ -830,48 +833,7 @@ window.PuniKuku = window.PuniKuku || {};
     $('craft-tip').textContent = tips[t] || '';
   }
 
-  // ================= スクイーズずかん & ガチャ（通常・プレミアム・ミラクル・全100種） =================
-  function renderSquishyCards(container, list, tier = 'normal') {
-    container.innerHTML = '';
-    const filtered = list.filter((sq) => {
-      const owned = !!state.ownedSquishies[sq.id];
-      if (collectionFilter === 'owned') return owned;
-      if (collectionFilter === 'locked') return !owned;
-      return true;
-    });
-    if (filtered.length === 0) {
-      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:13px;font-weight:800;color:#856E84;padding:10px;">まだ ここには ないよ✨</div>';
-      return;
-    }
-    for (const sq of filtered) {
-      const owned = !!state.ownedSquishies[sq.id];
-      const rar = App.Squishies.RARITIES[sq.rarity];
-      const card = document.createElement('button');
-      const extraClass = tier === 'miracle' ? ' miracle-card' : tier === 'premium' ? ' premium-card' : '';
-      card.className = `sq-card${extraClass}${owned ? '' : ' locked'}`;
-      card.innerHTML = `
-        ${state.partnerSquishyId === sq.id ? '<span class="partner-crown" title="パートナー">⭐</span>' : ''}
-        <div class="sq-thumb">${sq.svg()}</div>
-        <div class="sq-name">${owned ? sq.name : '？？？'}</div>
-        <span class="sq-rarity-mini" style="background:${rar.bg};color:${rar.color}">${rar.label}</span>
-      `;
-      if (owned) {
-        card.addEventListener('click', () => openSquishyDetail(sq.id));
-      } else {
-        card.addEventListener('click', () => {
-          if (tier === 'miracle') {
-            showToast('🏆 ノーミス専用 超プレミアムガチャで ゲットしよう🌈');
-          } else if (tier === 'premium') {
-            showToast('🔥 むずかしい専用 プレミアムガチャで ゲットしよう🌟');
-          } else {
-            showToast('宝箱ガチャで ゲットしよう🎁');
-          }
-        });
-      }
-      container.appendChild(card);
-    }
-  }
-
+  // ================= スクイーズずかん & ガチャ（通常930・むずかしい限定50・超プレミアム20＝全1000種） =================
   function renderCollection() {
     syncHeader();
     const normalList = App.Squishies.getNormalList();
@@ -885,13 +847,83 @@ window.PuniKuku = window.PuniKuku || {};
 
     if ($('collection-total-badge')) $('collection-total-badge').textContent = `ぜんぶで ${totalOwned} / ${App.Squishies.LIST.length} ゲット！`;
     if ($('collection-tickets')) $('collection-tickets').textContent = state.perfectTickets || 0;
-    if ($('collection-count')) $('collection-count').textContent = `${normalOwned} / ${normalList.length}`;
-    if ($('premium-collection-count')) $('premium-collection-count').textContent = `${premOwned} / ${premList.length}`;
-    if ($('miracle-collection-count')) $('miracle-collection-count').textContent = `${mirOwned} / ${mirList.length}`;
+    if ($('collection-count')) $('collection-count').textContent = `${normalOwned}/${normalList.length}`;
+    if ($('premium-collection-count')) $('premium-collection-count').textContent = `${premOwned}/${premList.length}`;
+    if ($('miracle-collection-count')) $('miracle-collection-count').textContent = `${mirOwned}/${mirList.length}`;
 
-    if ($('miracle-squishy-grid')) renderSquishyCards($('miracle-squishy-grid'), mirList, 'miracle');
-    if ($('premium-squishy-grid')) renderSquishyCards($('premium-squishy-grid'), premList, 'premium');
-    if ($('squishy-grid')) renderSquishyCards($('squishy-grid'), normalList, 'normal');
+    document.querySelectorAll('#collection-tier-tabs .tier-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tier === collectionTier);
+    });
+
+    const sourceList =
+      collectionTier === 'miracle'
+        ? mirList
+        : collectionTier === 'premium'
+        ? premList
+        : normalList;
+
+    const filtered = sourceList.filter((sq) => {
+      const owned = !!state.ownedSquishies[sq.id];
+      if (collectionFilter === 'owned') return owned;
+      if (collectionFilter === 'locked') return !owned;
+      return true;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (collectionPage > totalPages) collectionPage = totalPages;
+    if (collectionPage < 1) collectionPage = 1;
+
+    const startIdx = (collectionPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    const container = $('squishy-grid');
+    if (container) {
+      container.innerHTML = '';
+      if (pageItems.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:13px;font-weight:800;color:#856E84;padding:18px;">まだ ここには ないよ✨</div>';
+      } else {
+        for (const sq of pageItems) {
+          const owned = !!state.ownedSquishies[sq.id];
+          const rar = App.Squishies.RARITIES[sq.rarity];
+          const card = document.createElement('button');
+          const extraClass =
+            collectionTier === 'miracle'
+              ? ' miracle-card'
+              : collectionTier === 'premium'
+              ? ' premium-card'
+              : '';
+          card.className = `sq-card${extraClass}${owned ? '' : ' locked'}`;
+          card.innerHTML = `
+            ${state.partnerSquishyId === sq.id ? '<span class="partner-crown" title="パートナー">⭐</span>' : ''}
+            <div class="sq-thumb">${sq.svg()}</div>
+            <div class="sq-name">${owned ? sq.name : '？？？'}</div>
+            <span class="sq-rarity-mini" style="background:${rar.bg};color:${rar.color}">${rar.label}</span>
+          `;
+          if (owned) {
+            card.addEventListener('click', () => openSquishyDetail(sq.id));
+          } else {
+            card.addEventListener('click', () => {
+              if (collectionTier === 'miracle') {
+                showToast('🏆 ノーミス専用 超プレミアムガチャで ゲットしよう🌈');
+              } else if (collectionTier === 'premium') {
+                showToast('🔥 むずかしい専用 プレミアムガチャで ゲットしよう🌟');
+              } else {
+                showToast('宝箱ガチャで ゲットしよう🎁');
+              }
+            });
+          }
+          container.appendChild(card);
+        }
+      }
+    }
+
+    const pag = $('collection-pagination');
+    if (pag) {
+      pag.classList.toggle('hidden', totalPages <= 1);
+      if ($('page-info')) $('page-info').textContent = `${collectionPage} / ${totalPages} ページ`;
+      if ($('page-prev-btn')) $('page-prev-btn').disabled = collectionPage <= 1;
+      if ($('page-next-btn')) $('page-next-btn').disabled = collectionPage >= totalPages;
+    }
   }
 
   function openSquishyDetail(sqId) {
@@ -1329,10 +1361,21 @@ window.PuniKuku = window.PuniKuku || {};
       }
     });
 
+    // ずかんカテゴリタブ切替
+    document.querySelectorAll('#collection-tier-tabs .tier-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        collectionTier = btn.dataset.tier;
+        collectionPage = 1;
+        App.Sound.playPop();
+        renderCollection();
+      });
+    });
+
     // ずかんフィルター切替
     document.querySelectorAll('#collection-filter-bar .filter-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         collectionFilter = btn.dataset.filter;
+        collectionPage = 1;
         document.querySelectorAll('#collection-filter-bar .filter-pill').forEach((b) =>
           b.classList.toggle('active', b === btn)
         );
@@ -1340,6 +1383,26 @@ window.PuniKuku = window.PuniKuku || {};
         renderCollection();
       });
     });
+
+    // ページ切替
+    if ($('page-prev-btn')) {
+      $('page-prev-btn').addEventListener('click', () => {
+        if (collectionPage > 1) {
+          collectionPage--;
+          App.Sound.playPop();
+          renderCollection();
+          window.scrollTo(0, 0);
+        }
+      });
+    }
+    if ($('page-next-btn')) {
+      $('page-next-btn').addEventListener('click', () => {
+        collectionPage++;
+        App.Sound.playPop();
+        renderCollection();
+        window.scrollTo(0, 0);
+      });
+    }
 
     // ガチャ（通常・プレミアム・ミラクル）
     $('gacha-pull-btn').addEventListener('click', () => startGachaFlow('normal'));

@@ -921,11 +921,11 @@ window.PuniKuku = window.PuniKuku || {};
     return LIST.filter((s) => s.exclusive === 'perfect');
   }
 
-  // 通常ガチャ抽選（通常20種のみ・持っていないスクイーズが出やすい優しさ設計）
+  // 通常ガチャ抽選（通常930種のみ・持っていないスクイーズが出やすい優しさ設計）
   function rollGacha(ownedMap) {
     const normal = getNormalList();
     const unowned = normal.filter((s) => !ownedMap[s.id]);
-    const pool = unowned.length > 0 && Math.random() < 0.82 ? unowned : normal;
+    const pool = unowned.length > 0 && Math.random() < 0.92 ? unowned : normal;
     const totalWeight = pool.reduce((sum, s) => sum + RARITIES[s.rarity].weight, 0);
     let r = Math.random() * totalWeight;
     for (const item of pool) {

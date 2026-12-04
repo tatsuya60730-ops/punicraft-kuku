@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=6" />
+  <link rel="stylesheet" href="./css/style.css?v=7" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -74,7 +74,7 @@
                 </div>
                 <div class="mini-stat">
                   <span class="mini-stat-label">スクイーズ</span>
-                  <strong id="home-squishies">2 / 100</strong>
+                  <strong id="home-squishies">2 / 1000</strong>
                 </div>
                 <button class="mini-stat mini-stat-ticket" id="home-ticket-stat" title="ノーミス専用 ミラクルガチャへ">
                   <span class="mini-stat-label">🏆 ノーミス</span>
@@ -266,7 +266,7 @@
               <div class="gacha-banner-art">🎁✨</div>
               <div class="gacha-banner-info">
                 <h2>ぷにぷに 宝箱ガチャ</h2>
-                <p>ダイヤ💎30こで ふつう〜レインボーの スクイーズを ゲット！</p>
+                <p>ダイヤ💎30こで <strong>全930種</strong>の ふつう〜レインボー スクイーズを ゲット！</p>
               </div>
               <button class="btn btn-pink btn-lg" id="gacha-pull-btn">
                 💎30で ひく！
@@ -278,7 +278,7 @@
               <div class="gacha-banner-info">
                 <span class="premium-tag">🔥 むずかしい問題 専用！</span>
                 <h2>プレミアム限定ガチャ</h2>
-                <p>むずかしい問題でもらえる ほし🌟2こで <strong>ウーパールーパー</strong>や<strong>エンダードラゴン</strong>など限定20種！</p>
+                <p>むずかしい問題でもらえる ほし🌟2こで <strong>ウーパールーパー</strong>や<strong>エンダードラゴン</strong>など<strong>限定50種</strong>！</p>
               </div>
               <button class="btn btn-gold btn-lg" id="premium-gacha-pull-btn">
                 🌟2で ひく！
@@ -290,7 +290,7 @@
               <div class="gacha-banner-info">
                 <span class="miracle-tag">✨ ノーミスクリア 専用！</span>
                 <h2>超プレミアム ミラクルガチャ</h2>
-                <p>1回もまちがえずにクリアでもらえる <strong>🏆ノーミスチケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム14種＆にじブロック</strong>をゲット！</p>
+                <p>1回もまちがえずにクリアでもらえる <strong>🏆ノーミスチケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種＆にじブロック</strong>をゲット！</p>
               </div>
               <button class="btn btn-miracle btn-lg" id="miracle-gacha-pull-btn">
                 🏆2で ひく！
@@ -298,33 +298,32 @@
             </div>
           </div>
 
-          <!-- 100種類見やすく探せるフィルターバー -->
-          <div class="collection-filter-bar" id="collection-filter-bar">
-            <span class="collection-total-badge" id="collection-total-badge">ぜんぶで 2 / 100 ゲット！</span>
-            <div class="filter-pills">
-              <button class="filter-pill active" data-filter="all">ぜんぶ</button>
-              <button class="filter-pill" data-filter="owned">もってる</button>
-              <button class="filter-pill" data-filter="locked">まだ</button>
+          <!-- 1000種類をサクサク探せるカテゴリタブ＆フィルター＆ページ切替 -->
+          <div class="collection-controls card">
+            <div class="collection-tier-tabs" id="collection-tier-tabs">
+              <button class="tier-tab active" data-tier="miracle">🌈 超プレミアム <span id="miracle-collection-count">0/20</span></button>
+              <button class="tier-tab" data-tier="premium">👑 むずかしい限定 <span id="premium-collection-count">0/50</span></button>
+              <button class="tier-tab" data-tier="normal">🎀 ふつう <span id="collection-count">2/930</span></button>
+            </div>
+
+            <div class="collection-filter-row" id="collection-filter-bar">
+              <span class="collection-total-badge" id="collection-total-badge">ぜんぶで 2 / 1000 ゲット！</span>
+              <div class="filter-pills">
+                <button class="filter-pill active" data-filter="all">ぜんぶ</button>
+                <button class="filter-pill" data-filter="owned">もってる</button>
+                <button class="filter-pill" data-filter="locked">まだ</button>
+              </div>
             </div>
           </div>
 
-          <div class="section-head">
-            <h2>🌈✨ ノーミス限定 超プレミアムずかん</h2>
-            <span class="collection-count miracle-count" id="miracle-collection-count">0 / 14</span>
-          </div>
-          <div class="squishy-grid" id="miracle-squishy-grid"></div>
-
-          <div class="section-head" style="margin-top: 8px;">
-            <h2>👑 むずかしい限定 プレミアムずかん</h2>
-            <span class="collection-count premium-count" id="premium-collection-count">0 / 20</span>
-          </div>
-          <div class="squishy-grid" id="premium-squishy-grid"></div>
-
-          <div class="section-head" style="margin-top: 8px;">
-            <h2>🎀 ぷにぷに スクイーズ ずかん</h2>
-            <span class="collection-count" id="collection-count">2 / 66</span>
-          </div>
           <div class="squishy-grid" id="squishy-grid"></div>
+
+          <!-- ページネーション（930種でもスマホでサクサク！） -->
+          <div class="pagination-bar hidden" id="collection-pagination">
+            <button class="btn btn-soft btn-sm" id="page-prev-btn">← まえへ</button>
+            <span class="page-info" id="page-info">1 / 31 ページ</span>
+            <button class="btn btn-soft btn-sm" id="page-next-btn">つぎへ →</button>
+          </div>
         </div>
       </section>
 
@@ -500,13 +499,14 @@
   <div class="toast hidden" id="toast"></div>
 
   <!-- スクリプト（file:// でも http:// でもそのまま動く構成・キャッシュバスティング付き） -->
-  <script defer src="./js/kuku.js?v=6"></script>
-  <script defer src="./js/craft_items.js?v=6"></script>
-  <script defer src="./js/storage.js?v=6"></script>
-  <script defer src="./js/sound.js?v=6"></script>
-  <script defer src="./js/squishies.js?v=6"></script>
-  <script defer src="./js/squishies_extra.js?v=6"></script>
-  <script defer src="./js/craft.js?v=6"></script>
-  <script defer src="./js/app.js?v=6"></script>
+  <script defer src="./js/kuku.js?v=7"></script>
+  <script defer src="./js/craft_items.js?v=7"></script>
+  <script defer src="./js/storage.js?v=7"></script>
+  <script defer src="./js/sound.js?v=7"></script>
+  <script defer src="./js/squishies.js?v=7"></script>
+  <script defer src="./js/squishies_extra.js?v=7"></script>
+  <script defer src="./js/squishies_1000.js?v=7"></script>
+  <script defer src="./js/craft.js?v=7"></script>
+  <script defer src="./js/app.js?v=7"></script>
 </body>
 </html>
