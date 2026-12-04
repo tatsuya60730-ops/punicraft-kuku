@@ -12,11 +12,13 @@ window.PuniKuku = window.PuniKuku || {};
 
   // クイズ実行中の状態
   let quiz = null;
+  let quizTimerInterval = null;
   let toastTimer = null;
   let detachPartnerPhysics = null;
   let detachDetailPhysics = null;
   let detachGachaPhysics = null;
   let lastGachaSquishy = null;
+  let currentGachaKind = 'normal'; // 'normal' | 'premium'
   let currentDetailSquishyId = null;
 
   const $ = (id) => document.getElementById(id);
@@ -27,11 +29,59 @@ window.PuniKuku = window.PuniKuku || {};
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  // ================= クイズタイマー管理 =================
+  function stopQuizTimer() {
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+    }
+  }
+
+  function startQuizTimer(seconds) {
+    stopQuizTimer();
+    const wrap = $('quiz-timer-wrap');
+    if (!seconds || seconds <= 0) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const totalMs = seconds * 1000;
+    const startAt = performance.now();
+    quiz.timedOutThisQ = false;
+
+    function update() {
+      if (!quiz || quiz.locked) {
+        stopQuizTimer();
+        return;
+      }
+      const elapsed = performance.now() - startAt;
+      const remain = Math.max(0, totalMs - elapsed);
+      const pct = (remain / totalMs) * 100;
+      $('quiz-timer-fill').style.width = `${pct}%`;
+      const secLeft = Math.ceil(remain / 1000);
+      $('quiz-timer-text').textContent = remain > 0 ? `⏱️ あと${secLeft}びょう` : '⏱️ ゆっくりOK!';
+      if (remain <= 0) {
+        quiz.timedOutThisQ = true;
+        stopQuizTimer();
+        const fb = $('quiz-feedback');
+        fb.textContent = 'じかんぎれ！ ゆっくり かんがえて こたえよう♪';
+        fb.className = 'quiz-feedback try-again';
+      }
+    }
+
+    update();
+    quizTimerInterval = setInterval(update, 100);
   }
 
   // ================= 画面切り替え =================
   function switchTab(tab) {
+    if (tab !== 'quiz') {
+      stopQuizTimer();
+      App.Sound.setBgmTrack('home');
+    }
     currentTab = tab;
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     const target = $(`screen-${tab}`);
@@ -58,8 +108,19 @@ window.PuniKuku = window.PuniKuku || {};
   // ================= ヘッダー更新 =================
   function syncHeader() {
     $('gem-count').textContent = state.gems;
-    $('sound-toggle-btn').textContent = state.settings.sound ? '🔊' : '🔇';
+    $('star-count').textContent = state.stars || 0;
+
+    const soundBtn = $('sound-toggle-btn');
+    soundBtn.textContent = state.settings.sound ? '🔊' : '🔇';
+    soundBtn.classList.toggle('muted', !state.settings.sound);
+
+    const bgmBtn = $('bgm-toggle-btn');
+    bgmBtn.textContent = state.settings.bgm ? '🎵' : '🎵';
+    bgmBtn.classList.toggle('muted', !state.settings.bgm);
+    bgmBtn.title = state.settings.bgm ? 'BGM オン（タップでオフ）' : 'BGM オフ（タップでオン）';
+
     App.Sound.setEnabled(state.settings.sound);
+    App.Sound.setBgmEnabled(state.settings.bgm);
     App.Sound.setVoiceEnabled(state.settings.voice);
   }
 
@@ -67,7 +128,6 @@ window.PuniKuku = window.PuniKuku || {};
   function renderHome() {
     syncHeader();
 
-    // マスター数＆スクイーズ数
     let mastered = 0;
     for (let a = 1; a <= 9; a++) {
       for (let b = 1; b <= 9; b++) {
@@ -85,8 +145,8 @@ window.PuniKuku = window.PuniKuku || {};
     const cheers = [
       partner.phrase,
       'きょうも ぷにっと がんばろう♡',
-      'ブロック あつめて おへや つくろう！',
-      'ぷにぷに〜♪ だいすき！'
+      'むずかしい問題で プレミアムガチャも ひけるよ🌟',
+      'ブロック あつめて おへや つくろう！'
     ];
     detachPartnerPhysics = App.Squishies.attachSquishyPhysics(wrap, {
       color: partner.color,
@@ -120,12 +180,15 @@ window.PuniKuku = window.PuniKuku || {};
         App.Sound.playPop();
         startQuiz({
           mode: 'dan',
+          isHard: false,
           dan: d,
           order: selectedOrder,
           title: `${theme.icon} ${theme.name}（${selectedOrder === 'asc' ? 'じゅんばん' : selectedOrder === 'desc' ? 'ぎゃく' : 'ばらばら'}）`,
           blockKey: theme.block,
           questions: App.Kuku.createDanQuestions(d, selectedOrder),
-          rewardGemsBase: 18
+          rewardGemsBase: 18,
+          rewardStarsBase: 0,
+          timeLimitSec: 0
         });
       });
       danGrid.appendChild(btn);
@@ -135,7 +198,6 @@ window.PuniKuku = window.PuniKuku || {};
     const courseGrid = $('course-grid');
     courseGrid.innerHTML = '';
 
-    // にがてレスキューカード
     const weakList = App.Kuku.createWeakQuestions(state.mastery, 9);
     const weakBtn = document.createElement('button');
     weakBtn.className = 'course-card';
@@ -157,15 +219,17 @@ window.PuniKuku = window.PuniKuku || {};
       App.Sound.playPop();
       startQuiz({
         mode: 'weak',
+        isHard: false,
         title: '💖 にがて レスキュー',
         blockKey: 'pink_brick',
         questions: weakList,
-        rewardGemsBase: 25
+        rewardGemsBase: 25,
+        rewardStarsBase: 0,
+        timeLimitSec: 0
       });
     });
     courseGrid.appendChild(weakBtn);
 
-    // 冒険コース群
     for (const c of App.Kuku.ADVENTURE_COURSES) {
       const btn = document.createElement('button');
       btn.className = 'course-card';
@@ -182,14 +246,53 @@ window.PuniKuku = window.PuniKuku || {};
         App.Sound.playPop();
         startQuiz({
           mode: 'course',
+          isHard: false,
           courseId: c.id,
           title: `${c.icon} ${c.name}`,
           blockKey: c.rewardBlock,
           questions: App.Kuku.createCourseQuestions(c.id),
-          rewardGemsBase: c.rewardGems
+          rewardGemsBase: c.rewardGems,
+          rewardStarsBase: 0,
+          timeLimitSec: 0
         });
       });
       courseGrid.appendChild(btn);
+    }
+
+    // 🔥 むずかしい チャレンジコース群
+    const hardGrid = $('hard-grid');
+    hardGrid.innerHTML = '';
+    for (const hc of App.Kuku.HARD_COURSES) {
+      const btn = document.createElement('button');
+      btn.className = 'hard-card';
+      btn.style.setProperty('--course-color', hc.color);
+      btn.innerHTML = `
+        <div class="course-icon">${hc.icon}</div>
+        <div class="course-info">
+          <span class="hard-badge">${hc.badge}</span>
+          <div class="course-title">${hc.name}</div>
+          <div class="course-desc">${hc.desc}</div>
+        </div>
+        <div class="hard-rewards">
+          <span class="star-reward-pill">🌟+${hc.rewardStars}</span>
+          <span class="course-reward">💎+${hc.rewardGems}</span>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        App.Sound.playPop();
+        startQuiz({
+          mode: 'hard',
+          isHard: true,
+          hardCourseId: hc.id,
+          title: `${hc.icon} ${hc.name}`,
+          blockKey: hc.rewardBlock,
+          questions: App.Kuku.createHardQuestions(hc.id),
+          rewardGemsBase: hc.rewardGems,
+          rewardStarsBase: hc.rewardStars,
+          timeLimitSec: hc.timeLimitSec || 0
+        });
+      });
+      hardGrid.appendChild(btn);
     }
   }
 
@@ -202,29 +305,83 @@ window.PuniKuku = window.PuniKuku || {};
       maxCombo: 0,
       firstTryCorrect: 0,
       hadMistakeThisQ: false,
+      timedOutThisQ: false,
       locked: false,
       typed: '',
       currentChoices: []
     };
     switchTab('quiz');
+    App.Sound.setBgmTrack(config.isHard ? 'hard' : 'quiz');
     renderQuizQuestion();
   }
 
-  function renderVisualHint(container, a, b) {
+  function renderVisualHint(container, a, b, q = null) {
     container.innerHTML = '';
-    for (let r = 1; r <= a; r++) {
+
+    // 10〜12のだんは「10と いくつ」にわけて計算するヒントを表示！
+    if (q && q.kind === 'super12') {
+      const rem = a - 10;
+      const formula = document.createElement('div');
+      formula.className = 'super12-hint-formula';
+      if (rem === 0) {
+        formula.textContent = `💡 10 × ${b} は、${b} に「0」を つけると かんたん！`;
+      } else {
+        formula.textContent = `💡 (10 × ${b} ＝ ${10 * b}) ＋ (${rem} × ${b} ＝ ${rem * b}) ＝ ？`;
+      }
+      container.appendChild(formula);
+      return;
+    }
+
+    // 虫くい九九ヒント
+    if (q && q.kind === 'mushikui') {
+      const formula = document.createElement('div');
+      formula.className = 'super12-hint-formula';
+      if (q.blank === 'a') {
+        formula.textContent = `💡 ぜんぶで ${q.product}こ！ ${q.b}こずつ わけると なんれつ かな？`;
+      } else {
+        formula.textContent = `💡 ${q.a}のだんで こたえが ${q.product} になるのは どれかな？`;
+      }
+      container.appendChild(formula);
+    }
+
+    const rows = Math.min(a, 9);
+    const cols = Math.min(b, 9);
+    for (let r = 1; r <= rows; r++) {
       const row = document.createElement('div');
       row.className = 'hint-row';
-      for (let c = 0; c < b; c++) {
+      for (let c = 0; c < cols; c++) {
         const dot = document.createElement('span');
         dot.className = 'hint-dot';
         row.appendChild(dot);
       }
       const sum = document.createElement('span');
       sum.className = 'hint-row-sum';
-      sum.textContent = r * b;
+      sum.textContent = r * cols;
       row.appendChild(sum);
       container.appendChild(row);
+    }
+  }
+
+  function renderEquationUI(q, solved = false) {
+    const eqWrap = $('equation-text');
+    if (q.kind === 'mushikui') {
+      const aHtml =
+        q.blank === 'a'
+          ? `<span class="eq-blank-slot${solved ? ' correct' : ''}" id="eq-ans">${solved ? q.a : '？'}</span>`
+          : `<span>${q.a}</span>`;
+      const bHtml =
+        q.blank === 'b'
+          ? `<span class="eq-blank-slot${solved ? ' correct' : ''}" id="eq-ans">${solved ? q.b : '？'}</span>`
+          : `<span>${q.b}</span>`;
+      eqWrap.innerHTML = `${aHtml}<span class="eq-op">×</span>${bHtml}<span class="eq-op">=</span><span>${q.product}</span>`;
+    } else {
+      eqWrap.innerHTML = `
+        <span id="eq-a">${q.a}</span>
+        <span class="eq-op">×</span>
+        <span id="eq-b">${q.b}</span>
+        <span class="eq-op">=</span>
+        <span class="eq-ans${solved ? ' correct' : ''}" id="eq-ans">${solved ? q.answer : '？'}</span>
+      `;
     }
   }
 
@@ -232,34 +389,41 @@ window.PuniKuku = window.PuniKuku || {};
     if (!quiz) return;
     const q = quiz.config.questions[quiz.index];
     const total = quiz.config.questions.length;
-    const theme = App.Kuku.DAN_THEMES[q.a];
+    const theme = App.Kuku.DAN_THEMES[Math.min(q.a, 9)] || App.Kuku.DAN_THEMES[9];
     const blockDef = App.Craft.BLOCK_TYPES[quiz.config.blockKey] || App.Craft.BLOCK_TYPES[theme.block];
 
     quiz.hadMistakeThisQ = false;
+    quiz.timedOutThisQ = false;
     quiz.locked = false;
     quiz.typed = '';
 
+    $('quiz-stage-card').classList.toggle('hard-mode', !!quiz.config.isHard);
     $('quiz-progress-fill').style.width = `${(quiz.index / total) * 100}%`;
     $('quiz-progress-text').textContent = `${quiz.index + 1} / ${total}`;
     $('quiz-biome-badge').textContent = quiz.config.title;
     updateComboUI();
 
+    // タイマー開始（スピードモードのみ）
+    startQuizTimer(quiz.config.timeLimitSec);
+
     // ブロック見た目更新
     const voxel = $('voxel-block-visual');
     voxel.style.setProperty('--block-top', blockDef.top);
     voxel.style.setProperty('--block-side', blockDef.left);
-    $('voxel-icon').textContent = blockDef.icon;
+    $('voxel-icon').textContent = q.kind === 'mushikui' ? '❓' : blockDef.icon;
 
-    // 数式
-    $('eq-a').textContent = q.a;
-    $('eq-b').textContent = q.b;
-    const ansEl = $('eq-ans');
-    ansEl.textContent = '？';
-    ansEl.classList.remove('correct');
+    // 数式描画
+    renderEquationUI(q, false);
 
     // よみかたヒント
     const readingEl = $('reading-hint');
-    if (state.settings.showReadingHint) {
+    if (q.kind === 'mushikui') {
+      readingEl.textContent = q.blank === 'a' ? `なに かける ${q.b} が ${q.product}？` : `${q.a} かける なに が ${q.product}？`;
+      readingEl.classList.remove('hidden');
+    } else if (q.kind === 'super12') {
+      readingEl.textContent = `${q.a} かける ${q.b} は …？`;
+      readingEl.classList.remove('hidden');
+    } else if (state.settings.showReadingHint) {
       readingEl.textContent = App.Kuku.getQuestionReading(q.a, q.b);
       readingEl.classList.remove('hidden');
     } else {
@@ -268,14 +432,27 @@ window.PuniKuku = window.PuniKuku || {};
 
     // フィードバック＆ビジュアルヒント初期化
     const fb = $('quiz-feedback');
-    fb.textContent = 'ブロックを ほって こたえよう！';
+    fb.textContent = quiz.config.isHard
+      ? '🔥 むずかしいブロックを ほりあてよう！'
+      : 'ブロックを ほって こたえよう！';
     fb.className = 'quiz-feedback';
     $('visual-hint-box').classList.add('hidden');
-    $('visual-hint-title').textContent = `${q.b}こ の ブロックが ${q.a}れつ あるよ！（あわせて いくつ？）`;
-    renderVisualHint($('visual-hint-rows'), q.a, q.b);
+
+    if (q.kind === 'super12') {
+      $('visual-hint-title').textContent = '10と いくつに わけて けいさんしよう！';
+    } else if (q.kind === 'mushikui') {
+      $('visual-hint-title').textContent = 'はてなブロックの ヒント！';
+    } else {
+      $('visual-hint-title').textContent = `${q.b}こ の ブロックが ${q.a}れつ あるよ！（あわせて いくつ？）`;
+    }
+    renderVisualHint($('visual-hint-rows'), q.a, q.b, q);
 
     // 音声自動読み上げ（設定ON時）
-    App.Sound.speak(`${q.a} かける ${q.b} は？`);
+    if (q.kind === 'mushikui') {
+      App.Sound.speak(q.blank === 'a' ? `しかく かける ${q.b} は ${q.product}` : `${q.a} かける しかく は ${q.product}`);
+    } else {
+      App.Sound.speak(`${q.a} かける ${q.b} は？`);
+    }
 
     // 入力モードに応じたコントロール描画
     const isKeypad = state.settings.inputMode === 'keypad';
@@ -283,7 +460,7 @@ window.PuniKuku = window.PuniKuku || {};
     $('keypad-wrap').classList.toggle('hidden', !isKeypad);
 
     if (!isKeypad) {
-      const choices = App.Kuku.generateChoices(q.a, q.b);
+      const choices = App.Kuku.generateChoices(q.a, q.b, q);
       quiz.currentChoices = choices;
       const grid = $('choices-grid');
       grid.innerHTML = '';
@@ -311,6 +488,8 @@ window.PuniKuku = window.PuniKuku || {};
 
     if (val === q.answer) {
       quiz.locked = true;
+      stopQuizTimer();
+
       if (!quiz.hadMistakeThisQ) {
         quiz.firstTryCorrect++;
         quiz.combo++;
@@ -320,12 +499,15 @@ window.PuniKuku = window.PuniKuku || {};
       }
 
       App.Sound.playCorrect(Math.max(1, quiz.combo));
-      App.Sound.speak(App.Kuku.getReading(q.a, q.b));
+      if (q.a <= 9 && q.b <= 9) {
+        App.Sound.speak(App.Kuku.getReading(q.a, q.b));
+      } else {
+        App.Sound.speak(`${q.a} かける ${q.b} は ${q.a * q.b}`);
+      }
 
-      const ansEl = $('eq-ans');
-      ansEl.textContent = q.answer;
-      ansEl.classList.add('correct');
-      $('reading-hint').textContent = `🎵 ${App.Kuku.getReading(q.a, q.b)}！`;
+      renderEquationUI(q, true);
+      const readingText = q.a <= 9 && q.b <= 9 ? `🎵 ${App.Kuku.getReading(q.a, q.b)}！` : `🎵 ${q.a} × ${q.b} = ${q.a * q.b}！`;
+      $('reading-hint').textContent = readingText;
       $('reading-hint').classList.remove('hidden');
 
       if (clickedBtn) clickedBtn.classList.add('correct');
@@ -336,17 +518,18 @@ window.PuniKuku = window.PuniKuku || {};
 
       // 採掘ドロップ演出
       const loot = $('loot-pop');
-      loot.textContent = quiz.combo >= 3 ? '💎+3 キラキラ！' : '💎+2 ゲット！';
+      loot.textContent = quiz.config.isHard ? '🌟 キラッと せいかい！' : quiz.combo >= 3 ? '💎+3 キラキラ！' : '💎+2 ゲット！';
       loot.classList.remove('animate');
       void loot.offsetWidth;
       loot.classList.add('animate');
 
-      const praises = ['せいかい！ ぷにっと ゲット✨', 'やったね！ マイクラ名人！', 'すごいすごい！ キラキラ💎', 'かんぺき！ ばっちりだよ♡'];
+      const praises = quiz.config.isHard
+        ? ['すごい！ むずかしい問題 クリア✨', 'てんさい！！ プレミアムほし に ちかづいた🌟', 'かんぺき！ かっこいいー！！👑']
+        : ['せいかい！ ぷにっと ゲット✨', 'やったね！ マイクラ名人！', 'すごいすごい！ キラキラ💎', 'かんぺき！ ばっちりだよ♡'];
       fb.textContent = praises[Math.floor(Math.random() * praises.length)];
       fb.className = 'quiz-feedback good';
       updateComboUI();
 
-      // 次の問題へ
       setTimeout(() => {
         if (!quiz) return;
         quiz.index++;
@@ -357,7 +540,6 @@ window.PuniKuku = window.PuniKuku || {};
         }
       }, 880);
     } else {
-      // まちがえた時（やさしく励まし＋自動でブロック図ヒントを表示）
       if (!quiz.hadMistakeThisQ) {
         App.Storage.recordAnswer(state, q.a, q.b, false);
       }
@@ -365,7 +547,8 @@ window.PuniKuku = window.PuniKuku || {};
       quiz.combo = 0;
       quiz.typed = '';
       if (state.settings.inputMode === 'keypad') {
-        $('eq-ans').textContent = '？';
+        const ansEl = $('eq-ans');
+        if (ansEl) ansEl.textContent = '？';
       }
       updateComboUI();
       App.Sound.playWrong();
@@ -375,25 +558,35 @@ window.PuniKuku = window.PuniKuku || {};
       void voxel.offsetWidth;
       voxel.classList.add('mine-wobble');
 
-      fb.textContent = 'ぷにょ〜？ おしい！ 下のブロックを かぞえて もういっかい！';
+      fb.textContent = 'ぷにょ〜？ おしい！ 下のヒントを みて もういっかい！';
       fb.className = 'quiz-feedback try-again';
       $('visual-hint-box').classList.remove('hidden');
     }
   }
 
   function finishQuiz() {
+    stopQuizTimer();
     const total = quiz.config.questions.length;
     const correct = quiz.firstTryCorrect;
     const rate = Math.round((correct / total) * 100);
-    const stars = rate === 100 ? '⭐⭐⭐' : rate >= 70 ? '⭐⭐' : '⭐';
+    const starsLabel = rate === 100 ? '⭐⭐⭐' : rate >= 70 ? '⭐⭐' : '⭐';
 
-    // 報酬計算（ダイヤ＋マイクラブロック）
+    // 報酬計算（ダイヤ＋マイクラブロック＋むずかしい問題ならプレミアムスター🌟！）
     const gemBonus = Math.round(quiz.config.rewardGemsBase * (0.5 + 0.5 * (correct / total))) + quiz.maxCombo;
+    let earnedStars = 0;
+    if (quiz.config.isHard) {
+      const baseStars = quiz.config.rewardStarsBase || 2;
+      earnedStars = rate >= 80 ? baseStars : Math.max(1, baseStars - 1);
+      if (rate === 100) earnedStars += 1; // パーフェクトボーナス！
+      state.stars = (state.stars || 0) + earnedStars;
+      state.hardClears = (state.hardClears || 0) + 1;
+    }
+
     const blockKeys = Object.keys(App.Craft.BLOCK_TYPES);
     const mainBlock = quiz.config.blockKey || blockKeys[Math.floor(Math.random() * blockKeys.length)];
-    const bonusBlock = blockKeys[Math.floor(Math.random() * blockKeys.length)];
+    const bonusBlock = quiz.config.isHard ? 'diamond' : blockKeys[Math.floor(Math.random() * blockKeys.length)];
     const mainBlockQty = rate === 100 ? 4 : 3;
-    const bonusBlockQty = 2;
+    const bonusBlockQty = quiz.config.isHard ? 3 : 2;
 
     state.gems += gemBonus;
     state.blocks[mainBlock] = (state.blocks[mainBlock] || 0) + mainBlockQty;
@@ -401,22 +594,36 @@ window.PuniKuku = window.PuniKuku || {};
     App.Storage.save(state);
     syncHeader();
 
-    App.Sound.playFanfare();
+    if (quiz.config.isHard) {
+      App.Sound.playLegendFanfare();
+    } else {
+      App.Sound.playFanfare();
+    }
 
     $('quiz-progress-fill').style.width = '100%';
-    $('result-stars').textContent = stars;
-    $('result-title').textContent = rate === 100 ? 'パーフェクト！ だいせいこう👑' : 'よく がんばったね！✨';
+    $('result-stars').textContent = starsLabel;
+    $('result-title').textContent =
+      quiz.config.isHard
+        ? rate === 100
+          ? 'むずかしい問題 パーフェクト！👑'
+          : 'むずかしい問題 クリア！🔥'
+        : rate === 100
+        ? 'パーフェクト！ だいせいこう👑'
+        : 'よく がんばったね！✨';
     $('result-sub').textContent = `${total}もんちゅう ${correct}もん いっぱつ せいかい！（さいだい ${quiz.maxCombo}コンボ）`;
 
     const mbDef = App.Craft.BLOCK_TYPES[mainBlock];
     const bbDef = App.Craft.BLOCK_TYPES[bonusBlock];
+    const starChip = earnedStars > 0 ? `<div class="reward-chip" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E;">🌟 プレミアムスター +${earnedStars}</div>` : '';
     $('reward-box').innerHTML = `
+      ${starChip}
       <div class="reward-chip">💎 ダイヤ +${gemBonus}</div>
       <div class="reward-chip">${mbDef.icon} ${mbDef.name} +${mainBlockQty}</div>
       <div class="reward-chip">${bbDef.icon} ${bbDef.name} +${bonusBlockQty}</div>
     `;
 
-    // ダイヤ30以上ならガチャボタンを目立たせる
+    // プレミアムガチャ・通常ガチャボタン表示制御
+    $('result-premium-gacha-btn').classList.toggle('hidden', (state.stars || 0) < 2);
     $('result-gacha-btn').classList.toggle('hidden', state.gems < 30);
     $('modal-result').classList.remove('hidden');
   }
@@ -496,19 +703,14 @@ window.PuniKuku = window.PuniKuku || {};
     $('craft-tip').textContent = tips[t] || '';
   }
 
-  // ================= スクイーズずかん & ガチャ =================
-  function renderCollection() {
-    syncHeader();
-    const ownedCount = Object.keys(state.ownedSquishies).length;
-    $('collection-count').textContent = `${ownedCount} / ${App.Squishies.LIST.length}`;
-
-    const grid = $('squishy-grid');
-    grid.innerHTML = '';
-    for (const sq of App.Squishies.LIST) {
+  // ================= スクイーズずかん & ガチャ（通常＆プレミアム） =================
+  function renderSquishyCards(container, list, isPremium) {
+    container.innerHTML = '';
+    for (const sq of list) {
       const owned = !!state.ownedSquishies[sq.id];
       const rar = App.Squishies.RARITIES[sq.rarity];
       const card = document.createElement('button');
-      card.className = `sq-card${owned ? '' : ' locked'}`;
+      card.className = `sq-card${isPremium ? ' premium-card' : ''}${owned ? '' : ' locked'}`;
       card.innerHTML = `
         ${state.partnerSquishyId === sq.id ? '<span class="partner-crown" title="パートナー">⭐</span>' : ''}
         <div class="sq-thumb">${sq.svg()}</div>
@@ -518,10 +720,27 @@ window.PuniKuku = window.PuniKuku || {};
       if (owned) {
         card.addEventListener('click', () => openSquishyDetail(sq.id));
       } else {
-        card.addEventListener('click', () => showToast('宝箱ガチャで ゲットしよう🎁'));
+        card.addEventListener('click', () =>
+          showToast(isPremium ? '🔥 むずかしい専用 プレミアムガチャで ゲットしよう🌟' : '宝箱ガチャで ゲットしよう🎁')
+        );
       }
-      grid.appendChild(card);
+      container.appendChild(card);
     }
+  }
+
+  function renderCollection() {
+    syncHeader();
+    const normalList = App.Squishies.getNormalList();
+    const premList = App.Squishies.getPremiumList();
+
+    const normalOwned = normalList.filter((s) => state.ownedSquishies[s.id]).length;
+    const premOwned = premList.filter((s) => state.ownedSquishies[s.id]).length;
+
+    $('collection-count').textContent = `${normalOwned} / ${normalList.length}`;
+    $('premium-collection-count').textContent = `${premOwned} / ${premList.length}`;
+
+    renderSquishyCards($('premium-squishy-grid'), premList, true);
+    renderSquishyCards($('squishy-grid'), normalList, false);
   }
 
   function openSquishyDetail(sqId) {
@@ -550,15 +769,34 @@ window.PuniKuku = window.PuniKuku || {};
     App.Sound.playSquish();
   }
 
-  function startGachaFlow() {
-    if (state.gems < 30) {
-      App.Sound.playWrong();
-      showToast(`ダイヤが あと ${30 - state.gems}こ たりないよ！九九であつめよう💎`);
-      return;
+  function startGachaFlow(kind = 'normal') {
+    currentGachaKind = kind;
+    const isPremium = kind === 'premium';
+
+    if (isPremium) {
+      const stars = state.stars || 0;
+      if (stars < 2) {
+        App.Sound.playWrong();
+        showToast(`プレミアムスター🌟が あと ${2 - stars}こ たりないよ！むずかしい問題に ちょうせんしよう🔥`);
+        return;
+      }
+      state.stars = stars - 2;
+    } else {
+      if (state.gems < 30) {
+        App.Sound.playWrong();
+        showToast(`ダイヤが あと ${30 - state.gems}こ たりないよ！九九であつめよう💎`);
+        return;
+      }
+      state.gems -= 30;
     }
-    state.gems -= 30;
+
     App.Storage.save(state);
     syncHeader();
+
+    $('gacha-modal-card').classList.toggle('premium-modal', isPremium);
+    $('gacha-chest-title').textContent = isPremium ? '👑 プレミアム限定 宝箱 ✨' : '✨ ぷにぷに宝箱 ✨';
+    $('voxel-chest').textContent = isPremium ? '👑' : '🎁';
+    $('gacha-tap-guide').textContent = isPremium ? 'おうかん宝箱を タップして あけよう！' : 'たからばこを タップして あけよう！';
 
     $('gacha-chest-phase').classList.remove('hidden');
     $('gacha-reveal-phase').classList.add('hidden');
@@ -574,16 +812,22 @@ window.PuniKuku = window.PuniKuku || {};
     App.Sound.playSquish();
 
     setTimeout(() => {
-      const won = App.Squishies.rollGacha(state.ownedSquishies);
+      const isPremium = currentGachaKind === 'premium';
+      const won = isPremium
+        ? App.Squishies.rollPremiumGacha(state.ownedSquishies)
+        : App.Squishies.rollGacha(state.ownedSquishies);
+
       lastGachaSquishy = won;
       const isNew = !state.ownedSquishies[won.id];
       state.ownedSquishies[won.id] = (state.ownedSquishies[won.id] || 0) + 1;
 
       let bonusText = 'おへやにも かざれるよ🏠';
       if (!isNew) {
-        state.blocks.diamond = (state.blocks.diamond || 0) + 2;
-        state.blocks.amethyst = (state.blocks.amethyst || 0) + 2;
-        bonusText = 'もっていたよ！おまけで 💎ダイヤ+2 & 🔮アメジスト+2 ゲット！';
+        state.blocks.diamond = (state.blocks.diamond || 0) + (isPremium ? 4 : 2);
+        state.blocks.star_lamp = (state.blocks.star_lamp || 0) + (isPremium ? 4 : 2);
+        bonusText = isPremium
+          ? 'コンプリートありがとう！おまけで 💎ダイヤ+4 & ⭐ほしランプ+4 ゲット！'
+          : 'もっていたよ！おまけで 💎ダイヤ+2 & ⭐ほしランプ+2 ゲット！';
       }
       App.Storage.save(state);
 
@@ -591,7 +835,11 @@ window.PuniKuku = window.PuniKuku || {};
       $('gacha-rarity').textContent = rar.label;
       $('gacha-rarity').style.background = rar.bg;
       $('gacha-rarity').style.color = rar.color;
-      $('gacha-new-badge').textContent = isNew ? '✨ NEW スクイーズ ゲット！ ✨' : '💖 なかよしパワーアップ！ 💖';
+      $('gacha-new-badge').textContent = isNew
+        ? isPremium
+          ? '👑 プレミアム限定 ゲット！ 👑'
+          : '✨ NEW スクイーズ ゲット！ ✨'
+        : '💖 なかよしパワーアップ！ 💖';
       $('gacha-sq-name').textContent = won.name;
       $('gacha-sq-feel').textContent = `しょっかん：${won.feel}`;
       $('gacha-bonus-note').textContent = bonusText;
@@ -603,7 +851,11 @@ window.PuniKuku = window.PuniKuku || {};
 
       $('gacha-chest-phase').classList.add('hidden');
       $('gacha-reveal-phase').classList.remove('hidden');
-      App.Sound.playFanfare();
+      if (isPremium) {
+        App.Sound.playLegendFanfare();
+      } else {
+        App.Sound.playFanfare();
+      }
       renderCollection();
       renderHome();
     }, 650);
@@ -616,7 +868,6 @@ window.PuniKuku = window.PuniKuku || {};
     const table = $('kuku-table');
     table.innerHTML = '';
 
-    // 左上角
     const corner = document.createElement('div');
     corner.className = 'kt-head';
     corner.textContent = '×';
@@ -650,7 +901,6 @@ window.PuniKuku = window.PuniKuku || {};
       }
     }
 
-    // インスペクター更新
     const { a, b } = selectedChartCell;
     $('inspector-eq').textContent = `${a} × ${b} = ${a * b}`;
     $('inspector-reading').textContent = App.Kuku.getReading(a, b);
@@ -659,6 +909,7 @@ window.PuniKuku = window.PuniKuku || {};
 
   // ================= 設定・保護者レポート =================
   function openSettings() {
+    $('set-bgm').checked = state.settings.bgm;
     $('set-sound').checked = state.settings.sound;
     $('set-voice').checked = state.settings.voice;
     $('set-reading-hint').checked = state.settings.showReadingHint;
@@ -691,7 +942,6 @@ window.PuniKuku = window.PuniKuku || {};
 
   // ================= イベント紐づけ =================
   function bindEvents() {
-    // ナビゲーション
     document.querySelectorAll('.nav-pill, .bnav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         App.Sound.playPop();
@@ -700,9 +950,21 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     $('brand-btn').addEventListener('click', () => switchTab('home'));
+    $('header-star-btn').addEventListener('click', () => {
+      switchTab('collection');
+      startGachaFlow('premium');
+    });
     $('header-gem-btn').addEventListener('click', () => {
       switchTab('collection');
-      startGachaFlow();
+      startGachaFlow('normal');
+    });
+
+    $('bgm-toggle-btn').addEventListener('click', () => {
+      state.settings.bgm = !state.settings.bgm;
+      App.Storage.save(state);
+      App.Sound.unlockAudio();
+      syncHeader();
+      showToast(state.settings.bgm ? '🎵 BGM オンにしたよ！' : '🔇 BGM オフにしたよ');
     });
 
     $('sound-toggle-btn').addEventListener('click', () => {
@@ -738,11 +1000,12 @@ window.PuniKuku = window.PuniKuku || {};
 
     $('home-gacha-shortcut').addEventListener('click', () => {
       switchTab('collection');
-      startGachaFlow();
+      startGachaFlow('normal');
     });
 
     // クイズ画面ボタン
     $('quiz-back-btn').addEventListener('click', () => {
+      stopQuizTimer();
       quiz = null;
       switchTab('home');
     });
@@ -752,9 +1015,13 @@ window.PuniKuku = window.PuniKuku || {};
       const q = quiz.config.questions[quiz.index];
       const prev = state.settings.voice;
       App.Sound.setVoiceEnabled(true);
-      App.Sound.speak(`${q.a} かける ${q.b} は？`);
+      if (q.kind === 'mushikui') {
+        App.Sound.speak(q.blank === 'a' ? `しかく かける ${q.b} は ${q.product}` : `${q.a} かける しかく は ${q.product}`);
+      } else {
+        App.Sound.speak(`${q.a} かける ${q.b} は？`);
+      }
       if (!prev) {
-        setTimeout(() => App.Sound.setVoiceEnabled(false), 2000);
+        setTimeout(() => App.Sound.setVoiceEnabled(false), 2200);
       }
     });
 
@@ -793,10 +1060,15 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     // 結果モーダル
+    $('result-premium-gacha-btn').addEventListener('click', () => {
+      $('modal-result').classList.add('hidden');
+      switchTab('collection');
+      startGachaFlow('premium');
+    });
     $('result-gacha-btn').addEventListener('click', () => {
       $('modal-result').classList.add('hidden');
       switchTab('collection');
-      startGachaFlow();
+      startGachaFlow('normal');
     });
     $('result-retry-btn').addEventListener('click', () => {
       $('modal-result').classList.add('hidden');
@@ -804,6 +1076,7 @@ window.PuniKuku = window.PuniKuku || {};
         const cfg = quiz.config;
         if (cfg.mode === 'dan') cfg.questions = App.Kuku.createDanQuestions(cfg.dan, cfg.order);
         if (cfg.mode === 'course') cfg.questions = App.Kuku.createCourseQuestions(cfg.courseId);
+        if (cfg.mode === 'hard') cfg.questions = App.Kuku.createHardQuestions(cfg.hardCourseId);
         startQuiz(cfg);
       }
     });
@@ -853,8 +1126,9 @@ window.PuniKuku = window.PuniKuku || {};
       }
     });
 
-    // ガチャ
-    $('gacha-pull-btn').addEventListener('click', startGachaFlow);
+    // ガチャ（通常＆プレミアム）
+    $('gacha-pull-btn').addEventListener('click', () => startGachaFlow('normal'));
+    $('premium-gacha-pull-btn').addEventListener('click', () => startGachaFlow('premium'));
     $('voxel-chest').addEventListener('click', openGachaChest);
     $('gacha-close-btn').addEventListener('click', () => $('modal-gacha').classList.add('hidden'));
     $('gacha-set-partner-btn').addEventListener('click', () => {
@@ -906,6 +1180,12 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     // 設定変更
+    $('set-bgm').addEventListener('change', (e) => {
+      state.settings.bgm = e.target.checked;
+      App.Storage.save(state);
+      App.Sound.unlockAudio();
+      syncHeader();
+    });
     $('set-sound').addEventListener('change', (e) => {
       state.settings.sound = e.target.checked;
       App.Storage.save(state);
@@ -938,9 +1218,12 @@ window.PuniKuku = window.PuniKuku || {};
 
   function handleKeypadInput(key) {
     if (!quiz || quiz.locked) return;
+    const ansEl = $('eq-ans');
+    const q = quiz.config.questions[quiz.index];
+    const maxLen = q.answer >= 100 ? 3 : 2;
     if (key === 'del') {
       quiz.typed = quiz.typed.slice(0, -1);
-      $('eq-ans').textContent = quiz.typed || '？';
+      if (ansEl) ansEl.textContent = quiz.typed || '？';
       App.Sound.playPop();
       return;
     }
@@ -949,9 +1232,9 @@ window.PuniKuku = window.PuniKuku || {};
       submitAnswer(parseInt(quiz.typed, 10));
       return;
     }
-    if (quiz.typed.length < 2) {
+    if (quiz.typed.length < maxLen) {
       quiz.typed += key;
-      $('eq-ans').textContent = quiz.typed;
+      if (ansEl) ansEl.textContent = quiz.typed;
       App.Sound.playPop();
     }
   }

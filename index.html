@@ -37,11 +37,16 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="star-pill" id="header-star-btn" title="むずかしい専用 プレミアムガチャ">
+          <span class="star-icon">🌟</span>
+          <span id="star-count">0</span>
+        </button>
         <button class="gem-pill" id="header-gem-btn" title="ガチャをひく">
           <span class="gem-icon">💎</span>
           <span id="gem-count">20</span>
         </button>
-        <button class="icon-btn" id="sound-toggle-btn" title="おとのオン・オフ" aria-label="おとのオン・オフ">🔊</button>
+        <button class="icon-btn" id="bgm-toggle-btn" title="BGMのオン・オフ" aria-label="BGMのオン・オフ">🎵</button>
+        <button class="icon-btn" id="sound-toggle-btn" title="こうかおんのオン・オフ" aria-label="こうかおんのオン・オフ">🔊</button>
         <button class="icon-btn" id="settings-btn" title="せってい・おうちのひとへ" aria-label="せってい">⚙️</button>
       </div>
     </header>
@@ -108,6 +113,15 @@
             </div>
             <div class="course-grid" id="course-grid"></div>
           </div>
+
+          <!-- 🔥 むずかしい チャレンジ（プレミアム専用ガチャの🌟ゲット！） -->
+          <div class="section-block hard-section">
+            <div class="section-head">
+              <h2>🔥 むずかしい チャレンジ</h2>
+              <span class="section-sub hard-sub">🌟 プレミアム限定ガチャの ほしGET！</span>
+            </div>
+            <div class="hard-grid" id="hard-grid"></div>
+          </div>
         </div>
       </section>
 
@@ -129,6 +143,14 @@
           <div class="card quiz-stage-card" id="quiz-stage-card">
             <div class="quiz-biome-badge" id="quiz-biome-badge">🌿 1のだん</div>
 
+            <!-- スピードモード用タイマーバー -->
+            <div class="quiz-timer-wrap hidden" id="quiz-timer-wrap">
+              <div class="quiz-timer-bar">
+                <div class="quiz-timer-fill" id="quiz-timer-fill"></div>
+              </div>
+              <span class="quiz-timer-text" id="quiz-timer-text">⏱️ 10びょう</span>
+            </div>
+
             <div class="quiz-stage-body">
               <!-- 採掘ブロックビジュアル -->
               <div class="mining-box" id="mining-box">
@@ -142,7 +164,7 @@
                 <div class="loot-pop" id="loot-pop"></div>
               </div>
 
-              <!-- 九九の数式 -->
+              <!-- 九九の数式（通常・虫くい両対応） -->
               <div class="equation-box">
                 <div class="equation-text" id="equation-text">
                   <span id="eq-a">3</span>
@@ -229,19 +251,39 @@
       <!-- ================= 4. スクイーズずかん & ガチャ画面 ================= -->
       <section class="screen" id="screen-collection">
         <div class="collection-layout">
-          <div class="card gacha-banner">
-            <div class="gacha-banner-art">🎁✨</div>
-            <div class="gacha-banner-info">
-              <h2>ぷにぷに 宝箱ガチャ</h2>
-              <p>九九であつめた ダイヤ💎30こで かわいいスクイーズを クラフトしよう！</p>
+          <div class="gacha-banners-grid">
+            <div class="card gacha-banner">
+              <div class="gacha-banner-art">🎁✨</div>
+              <div class="gacha-banner-info">
+                <h2>ぷにぷに 宝箱ガチャ</h2>
+                <p>ダイヤ💎30こで ふつう〜レインボーの スクイーズを ゲット！</p>
+              </div>
+              <button class="btn btn-pink btn-lg" id="gacha-pull-btn">
+                💎30で ひく！
+              </button>
             </div>
-            <button class="btn btn-pink btn-lg" id="gacha-pull-btn">
-              💎30で ひく！
-            </button>
+
+            <div class="card gacha-banner premium-gacha-banner">
+              <div class="gacha-banner-art">👑💎</div>
+              <div class="gacha-banner-info">
+                <span class="premium-tag">🔥 むずかしい問題 専用！</span>
+                <h2>プレミアム限定ガチャ</h2>
+                <p>むずかしい問題でもらえる ほし🌟2こで <strong>ウーパールーパー</strong>や<strong>エンダードラゴン</strong>など限定8種が出るよ！</p>
+              </div>
+              <button class="btn btn-gold btn-lg" id="premium-gacha-pull-btn">
+                🌟2で ひく！
+              </button>
+            </div>
           </div>
 
           <div class="section-head">
-            <h2>🎀 スクイーズ ずかん</h2>
+            <h2>👑 むずかしい限定 プレミアムずかん</h2>
+            <span class="collection-count premium-count" id="premium-collection-count">0 / 8</span>
+          </div>
+          <div class="squishy-grid" id="premium-squishy-grid"></div>
+
+          <div class="section-head" style="margin-top: 8px;">
+            <h2>🎀 ぷにぷに スクイーズ ずかん</h2>
             <span class="collection-count" id="collection-count">2 / 20</span>
           </div>
           <div class="squishy-grid" id="squishy-grid"></div>
@@ -313,6 +355,7 @@
       <div class="reward-box" id="reward-box"></div>
 
       <div class="result-actions">
+        <button class="btn btn-gold btn-lg hidden" id="result-premium-gacha-btn">👑 プレミアムガチャをひく！</button>
         <button class="btn btn-pink btn-lg" id="result-gacha-btn">🎁 ガチャをひく！</button>
         <button class="btn btn-mint" id="result-retry-btn">🔄 もういっかい</button>
         <button class="btn btn-sky" id="result-craft-btn">🏠 おへやをかざる</button>
@@ -323,13 +366,13 @@
 
   <!-- ガチャ演出＆獲得モーダル -->
   <div class="modal-backdrop hidden" id="modal-gacha">
-    <div class="modal-card gacha-modal">
+    <div class="modal-card gacha-modal" id="gacha-modal-card">
       <div id="gacha-chest-phase">
-        <h2>✨ ぷにぷに宝箱 ✨</h2>
+        <h2 id="gacha-chest-title">✨ ぷにぷに宝箱 ✨</h2>
         <div class="chest-stage" id="chest-stage">
           <div class="voxel-chest" id="voxel-chest">🎁</div>
         </div>
-        <p class="gacha-tap-guide">たからばこを タップして あけよう！</p>
+        <p class="gacha-tap-guide" id="gacha-tap-guide">たからばこを タップして あけよう！</p>
       </div>
 
       <div id="gacha-reveal-phase" class="hidden">
@@ -374,6 +417,10 @@
       <h2>⚙️ せってい・おうちのひとへ</h2>
 
       <div class="settings-list">
+        <label class="setting-row">
+          <span>🎵 BGM（おんがく）</span>
+          <input type="checkbox" id="set-bgm" checked />
+        </label>
         <label class="setting-row">
           <span>🔊 こうかおん（ぷにぷに音）</span>
           <input type="checkbox" id="set-sound" checked />

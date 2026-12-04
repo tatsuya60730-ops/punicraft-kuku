@@ -170,20 +170,41 @@ button, select, input {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+}
+
+.star-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2.5px solid #F59E0B;
+  background: linear-gradient(135deg, #FFFBEB, #FEF08A);
+  box-shadow: 0 3px 0 #D97706;
+  font-weight: 900;
+  font-size: 14px;
+  color: #92400E;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.star-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #D97706;
 }
 
 .gem-pill {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 14px;
+  gap: 4px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 2.5px solid var(--sky);
   background: var(--sky-soft);
   box-shadow: 0 3px 0 var(--sky-dark);
   font-weight: 900;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   transition: transform 0.1s;
 }
@@ -194,17 +215,22 @@ button, select, input {
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
   border: 2px solid var(--border);
   background: #FFF;
   box-shadow: 0 3px 0 var(--border);
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
   display: grid;
   place-items: center;
   transition: transform 0.1s;
+}
+
+.icon-btn.muted {
+  opacity: 0.55;
+  background: #F6F0F4;
 }
 
 .icon-btn:active {
@@ -292,6 +318,14 @@ button, select, input {
   box-shadow: 0 5px 0 var(--sky-dark);
 }
 .btn-sky:active { box-shadow: 0 1px 0 var(--sky-dark); }
+
+.btn-gold {
+  background: linear-gradient(135deg, #FFE066 0%, #FFB830 55%, #FF85B3 100%);
+  color: #5C2800;
+  box-shadow: 0 5px 0 #D97706;
+  border: 2px solid #FFF3B0;
+}
+.btn-gold:active { box-shadow: 0 1px 0 #D97706; }
 
 .btn-soft {
   background: #FFF6FB;
@@ -672,6 +706,147 @@ button, select, input {
   padding: 5px 10px;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+/* 🔥 むずかしい チャレンジセクション */
+.hard-section {
+  background: linear-gradient(135deg, rgba(255, 245, 224, 0.85) 0%, rgba(255, 232, 245, 0.85) 55%, rgba(240, 232, 255, 0.9) 100%);
+  border: 2.5px solid #FBBF24;
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.12);
+}
+
+.hard-sub {
+  background: linear-gradient(135deg, #FEF08A, #FBCFE8);
+  color: #92400E;
+}
+
+.hard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.hard-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--course-color, #F59E0B);
+  border-radius: 20px;
+  padding: 14px 16px;
+  box-shadow: 0 5px 0 var(--course-color, #F59E0B);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s;
+}
+
+.hard-card:hover {
+  transform: translateY(-2px);
+}
+
+.hard-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--course-color, #F59E0B);
+}
+
+.hard-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+  margin-bottom: 4px;
+}
+
+.hard-rewards {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.star-reward-pill {
+  font-size: 13px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #FEF08A, #FDE047);
+  color: #92400E;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #F59E0B;
+  white-space: nowrap;
+}
+
+/* スピードモード タイマーバー */
+.quiz-timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto 12px;
+}
+
+.quiz-timer-bar {
+  flex: 1;
+  height: 12px;
+  background: #FDE8EE;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid #FFF;
+}
+
+.quiz-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5BD99E, #FFD84D, #FF5C8D);
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.quiz-timer-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #D9467A;
+  min-width: 72px;
+  text-align: right;
+}
+
+.quiz-stage-card.hard-mode {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFFDF2 0%, #FFF2FA 100%);
+}
+
+.eq-blank-slot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 68px;
+  height: 60px;
+  padding: 0 10px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FEF08A, #FDE68A);
+  border: 3px dashed #D97706;
+  color: #B45309;
+}
+
+.eq-blank-slot.correct {
+  background: var(--mint-soft);
+  border: 3px solid var(--mint-dark);
+  color: #166542;
+}
+
+.super12-hint-formula {
+  font-size: 15px;
+  font-weight: 900;
+  color: #7C3AED;
+  background: #F3ECFF;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  text-align: center;
 }
 
 /* ================= クイズ画面 ================= */
@@ -1276,6 +1451,12 @@ button, select, input {
   gap: 16px;
 }
 
+.gacha-banners-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
 .gacha-banner {
   display: flex;
   flex-direction: column;
@@ -1284,6 +1465,39 @@ button, select, input {
   gap: 12px;
   background: linear-gradient(135deg, #FFF0F7 0%, #FFF9E6 55%, #EAF7FF 100%);
   border-color: var(--pink);
+}
+
+.premium-gacha-banner {
+  background: linear-gradient(135deg, #FFF7D6 0%, #FFE4F3 50%, #ECE2FF 100%);
+  border: 3px solid #F59E0B;
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.18);
+}
+
+.premium-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  background: #F59E0B;
+  color: #FFF;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.premium-count {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.sq-card.premium-card {
+  border-color: #FBBF24;
+  background: linear-gradient(180deg, #FFFDF2 0%, #FFF5FA 100%);
+  box-shadow: 0 5px 0 #F59E0B;
+}
+
+.modal-card.premium-modal {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFF3FA 100%);
 }
 
 .gacha-banner-art {
@@ -1358,7 +1572,7 @@ button, select, input {
 }
 
 .sq-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   line-height: 1.25;
 }
@@ -1820,6 +2034,53 @@ button, select, input {
   text-overflow: ellipsis;
 }
 
+/* ================= スマホ狭幅ヘッダー最適化 ================= */
+@media (max-width: 520px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .brand-cube {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 15px;
+  }
+
+  .brand-text h1 {
+    font-size: 14px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .star-pill, .gem-pill {
+    padding: 4px 8px;
+    font-size: 12px;
+    gap: 3px;
+    border-width: 2px;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+}
+
 /* ================= PC・タブレット レスポンシブ最適化 ================= */
 @media (min-width: 768px) {
   .desktop-nav {
@@ -1852,6 +2113,26 @@ button, select, input {
   .course-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
+  }
+
+  .hard-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .hard-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hard-rewards {
+    flex-direction: row;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .gacha-banners-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   .quiz-stage-body {

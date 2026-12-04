@@ -50,7 +50,8 @@ window.PuniKuku = window.PuniKuku || {};
     common: { label: '★ ふつう', color: '#58D69D', bg: '#E6FBF1', weight: 45 },
     rare: { label: '★★ レア', color: '#4CC3F7', bg: '#E5F7FF', weight: 32 },
     super: { label: '★★★ スーパーレア', color: '#A78BFA', bg: '#F2ECFF', weight: 16 },
-    rainbow: { label: '🌈 レインボー', color: '#FF6FA8', bg: '#FFF0F7', weight: 7 }
+    rainbow: { label: '🌈 レインボー', color: '#FF6FA8', bg: '#FFF0F7', weight: 7 },
+    legend: { label: '👑 むずかしい限定', color: '#B45309', bg: '#FEF3C7', weight: 20 }
   };
 
   // 20種類のオリジナル「マイクラ × スクイーズ」コレクション
@@ -492,6 +493,231 @@ window.PuniKuku = window.PuniKuku || {};
           <path d="M18 16 L20 21 L25 23 L20 25 L18 30 L16 25 L11 23 L16 21 Z" fill="#FFE066"/>
           <path d="M102 16 L104 21 L109 23 L104 25 L102 30 L100 25 L95 23 L100 21 Z" fill="#7DD3FC"/>
         </svg>`
+    },
+
+    // ========= 👑 むずかしい問題専用 プレミアム限定スクイーズ (8種類) =========
+    {
+      id: 'axolotl_puni',
+      name: 'ウーパールーパーぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#FF9ECF',
+      feel: 'つるぷに・みずみずしい！',
+      phrase: 'うぱっ♡ マイクラのアイドル！',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- えら（ピンクのひらひら） -->
+          <path d="M22 46 L6 34 M20 60 L4 60 M22 74 L8 84" stroke="#FF5C9E" stroke-width="7" stroke-linecap="round"/>
+          <path d="M98 46 L114 34 M100 60 L116 60 M98 74 L112 84" stroke="#FF5C9E" stroke-width="7" stroke-linecap="round"/>
+          <!-- 本体 -->
+          <rect x="20" y="26" width="80" height="72" rx="28" fill="#FFC2E2" stroke="#6B3755" stroke-width="4"/>
+          <ellipse cx="48" cy="38" rx="18" ry="6" fill="#FFF" opacity="0.65"/>
+          <!-- かわいい顔 -->
+          <circle cx="43" cy="60" r="5" fill="#46253A"/>
+          <circle cx="77" cy="60" r="5" fill="#46253A"/>
+          <circle cx="41.5" cy="58.2" r="2" fill="#FFF"/>
+          <circle cx="75.5" cy="58.2" r="2" fill="#FFF"/>
+          <ellipse cx="34" cy="69" rx="6" ry="3.5" fill="#FF6EA8" opacity="0.55"/>
+          <ellipse cx="86" cy="69" rx="6" ry="3.5" fill="#FF6EA8" opacity="0.55"/>
+          <path d="M48 68 Q60 77 72 68" fill="none" stroke="#46253A" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- きらきら王冠 -->
+          <path d="M46 25 L49 12 L57 20 L60 10 L63 20 L71 12 L74 25 Z" fill="#FFE066" stroke="#6B4C1E" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`
+    },
+    {
+      id: 'ender_dragon_puni',
+      name: 'エンダードラゴンぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#A855F7',
+      feel: 'ふわもち・きらめきエンダー',
+      phrase: 'がお〜♡ でも超やさしいよ🐉',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- つばさ -->
+          <path d="M24 66 L4 44 L10 74 L24 78 Z" fill="#7E5BEF" stroke="#31204D" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M96 66 L116 44 L110 74 L96 78 Z" fill="#7E5BEF" stroke="#31204D" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- ツノ -->
+          <polygon points="34,26 26,8 46,22" fill="#C4B5FD" stroke="#31204D" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="86,26 94,8 74,22" fill="#C4B5FD" stroke="#31204D" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- キューブ顔 -->
+          <rect x="24" y="24" width="72" height="76" rx="20" fill="#4B3B6B" stroke="#251A3B" stroke-width="4"/>
+          <rect x="34" y="64" width="52" height="28" rx="12" fill="#63508A"/>
+          <ellipse cx="48" cy="34" rx="14" ry="4.5" fill="#FFF" opacity="0.35"/>
+          <!-- キラキラピンクのエンダーアイ -->
+          <rect x="34" y="46" width="16" height="10" rx="4" fill="#FF79E6"/>
+          <rect x="70" y="46" width="16" height="10" rx="4" fill="#FF79E6"/>
+          <circle cx="42" cy="51" r="3" fill="#FFF"/>
+          <circle cx="78" cy="51" r="3" fill="#FFF"/>
+          <path d="M51 76 Q60 83 69 76" fill="none" stroke="#FFE0FF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M98 18 L101 23 L106 26 L101 29 L98 34 L95 29 L90 26 L95 23 Z" fill="#FFE066"/>
+        </svg>`
+    },
+    {
+      id: 'diamond_pickaxe_puni',
+      name: 'ダイヤのつるはしぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#4CE0FF',
+      feel: 'しゃきっ・もちぷに！',
+      phrase: 'どんなブロックも ほれるよ⛏️',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- 持ち手（パステルウッド） -->
+          <rect x="52" y="44" width="16" height="62" rx="8" fill="#E9B882" stroke="#5A3D28" stroke-width="4"/>
+          <!-- ダイヤ刃 -->
+          <path d="M16 48 C18 22 42 16 60 16 C78 16 102 22 104 48 C96 56 84 42 74 42 L46 42 C36 42 24 56 16 48 Z" fill="#6BE8FF" stroke="#1E5D75" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="52" cy="26" rx="18" ry="4.5" fill="#FFF" opacity="0.65"/>
+          <!-- かわいいお顔 -->
+          <circle cx="48" cy="34" r="3.5" fill="#1E5D75"/>
+          <circle cx="72" cy="34" r="3.5" fill="#1E5D75"/>
+          <circle cx="47" cy="32.8" r="1.3" fill="#FFF"/>
+          <circle cx="71" cy="32.8" r="1.3" fill="#FFF"/>
+          <path d="M55 36 Q60 41 65 36" fill="none" stroke="#1E5D75" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M96 14 L99 20 L105 23 L99 26 L96 32 L93 26 L87 23 L93 20 Z" fill="#FFE066"/>
+          <path d="M22 72 L24 77 L29 79 L24 81 L22 86 L20 81 L15 79 L20 77 Z" fill="#FF85B3"/>
+        </svg>`
+    },
+    {
+      id: 'rainbow_slime_puni',
+      name: 'にじいろスライムぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#7CE8C0',
+      feel: 'ぷるっぷる・とうめいゼリー',
+      phrase: 'ぽよよ〜ん🌈 まほうのスライム！',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="slimeG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A5F3FC"/>
+              <stop offset="35%" stop-color="#BBF7D0"/>
+              <stop offset="70%" stop-color="#FDE68A"/>
+              <stop offset="100%" stop-color="#FBCFE8"/>
+            </linearGradient>
+          </defs>
+          <!-- 外側ぷるぷるキューブ -->
+          <rect x="16" y="20" width="88" height="82" rx="22" fill="url(#slimeG)" stroke="#4C446E" stroke-width="4"/>
+          <!-- 内側の透けコア -->
+          <rect x="28" y="32" width="64" height="58" rx="14" fill="#FFFFFF" opacity="0.38"/>
+          <ellipse cx="44" cy="34" rx="16" ry="5" fill="#FFF" opacity="0.8"/>
+          <!-- 中に浮いているキラキラ -->
+          <circle cx="84" cy="40" r="4" fill="#FFF" opacity="0.85"/>
+          <circle cx="34" cy="82" r="3.5" fill="#FF85B3" opacity="0.7"/>
+          ${kawaiiFace(60, 62, { eyeColor: '#3E335C', mouth: 'happy' })}
+        </svg>`
+    },
+    {
+      id: 'galaxy_unicorn_puni',
+      name: 'ギャラクシーユニコーン',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#818CF8',
+      feel: 'ほしぞら・ふわとろ低反発',
+      phrase: 'うちゅうの かがやき🌌🦄',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="galG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#312E81"/>
+              <stop offset="50%" stop-color="#9333EA"/>
+              <stop offset="100%" stop-color="#EC4899"/>
+            </linearGradient>
+          </defs>
+          <polygon points="60,6 51,32 69,32" fill="#FFE066" stroke="#312E81" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M30 40 L24 18 L44 32 Z" fill="#C4B5FD" stroke="#312E81" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M90 40 L96 18 L76 32 Z" fill="#C4B5FD" stroke="#312E81" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="68" rx="44" ry="36" fill="url(#galG)" stroke="#231D54" stroke-width="4"/>
+          <!-- 星空の星つぶ -->
+          <circle cx="34" cy="52" r="2.2" fill="#FFE066"/>
+          <circle cx="86" cy="48" r="2.5" fill="#A5F3FC"/>
+          <circle cx="44" cy="88" r="2" fill="#FFF"/>
+          <circle cx="80" cy="84" r="2" fill="#FFE066"/>
+          <path d="M38 42 Q50 30 62 38 Q74 28 84 42 Q70 48 56 44 Q44 50 38 42 Z" fill="#7DD3FC" stroke="#231D54" stroke-width="2.5"/>
+          <!-- キラキラ白い瞳 -->
+          <circle cx="45" cy="68" r="4.8" fill="#FFF"/>
+          <circle cx="75" cy="68" r="4.8" fill="#FFF"/>
+          <circle cx="46" cy="68" r="2.2" fill="#312E81"/>
+          <circle cx="76" cy="68" r="2.2" fill="#312E81"/>
+          <path d="M54 76 Q60 83 66 76" fill="none" stroke="#FFE6FF" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+    },
+    {
+      id: 'princess_parfait_puni',
+      name: 'プリンセスパフェぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#FF85B3',
+      feel: 'あまふわ・ゴージャス',
+      phrase: 'がんばった ごほうびパフェ🍨👑',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- グラス足 -->
+          <path d="M44 98 L76 98 L66 84 L54 84 Z" fill="#DDF6FF" stroke="#5A3E4C" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- パフェグラス -->
+          <path d="M26 54 L94 54 L80 88 L40 88 Z" fill="#FFE0F0" stroke="#5A3E4C" stroke-width="4" stroke-linejoin="round"/>
+          <!-- アイス＆ホイップ -->
+          <circle cx="44" cy="46" r="18" fill="#FFB3D4" stroke="#5A3E4C" stroke-width="3.5"/>
+          <circle cx="76" cy="46" r="18" fill="#FFF5C2" stroke="#5A3E4C" stroke-width="3.5"/>
+          <circle cx="60" cy="36" r="20" fill="#FFFFFF" stroke="#5A3E4C" stroke-width="3.5"/>
+          <!-- ミニ王冠 -->
+          <path d="M49 20 L52 10 L60 16 L68 10 L71 20 Z" fill="#FFE066" stroke="#6B4C1E" stroke-width="2.5" stroke-linejoin="round"/>
+          ${kawaiiFace(60, 68, { eyeGap: 12, mouth: 'happy' })}
+        </svg>`
+    },
+    {
+      id: 'magic_wand_puni',
+      name: 'まほうのステッキぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#F472B6',
+      feel: 'きらきら・ぷにゅふわ',
+      phrase: 'ちちんぷいぷい！ 九九マスター🪄',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- ステッキの棒 -->
+          <rect x="54" y="64" width="12" height="44" rx="6" fill="#FFB3D9" stroke="#5A3E4C" stroke-width="3.5"/>
+          <!-- はね -->
+          <path d="M30 48 C10 38 10 20 30 28 C20 14 38 14 44 34 Z" fill="#FFF" stroke="#5A3E4C" stroke-width="3"/>
+          <path d="M90 48 C110 38 110 20 90 28 C100 14 82 14 76 34 Z" fill="#FFF" stroke="#5A3E4C" stroke-width="3"/>
+          <!-- ハート星トップ -->
+          <circle cx="60" cy="44" r="28" fill="#FF85C0" stroke="#5A3E4C" stroke-width="4"/>
+          <path d="M60 24 L65 36 L78 38 L68 46 L71 58 L60 52 L49 58 L52 46 L42 38 L55 36 Z" fill="#FFE066" stroke="#6B4C1E" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="54" cy="43" r="2.6" fill="#5A3E4C"/>
+          <circle cx="66" cy="43" r="2.6" fill="#5A3E4C"/>
+          <path d="M57 47 Q60 50 63 47" fill="none" stroke="#5A3E4C" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- リボン -->
+          <path d="M44 74 L60 68 L76 74 L68 82 L60 74 L52 82 Z" fill="#7DD3FC" stroke="#5A3E4C" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`
+    },
+    {
+      id: 'crystal_castle_puni',
+      name: 'クリスタルキャッスルぷに',
+      rarity: 'legend',
+      exclusive: 'hard',
+      color: '#67E8F9',
+      feel: 'ゆめの おしろ・ぷにぷに🏰',
+      phrase: '九九の じょおうさまの おしろ✨',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="casG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E0F2FE"/>
+              <stop offset="100%" stop-color="#FBCFE8"/>
+            </linearGradient>
+          </defs>
+          <!-- 左右の塔 -->
+          <rect x="18" y="46" width="22" height="54" rx="6" fill="url(#casG)" stroke="#4C3B6E" stroke-width="3.5"/>
+          <rect x="80" y="46" width="22" height="54" rx="6" fill="url(#casG)" stroke="#4C3B6E" stroke-width="3.5"/>
+          <polygon points="29,22 15,48 43,48" fill="#A5F3FC" stroke="#4C3B6E" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="91,22 77,48 105,48" fill="#A5F3FC" stroke="#4C3B6E" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- 中央のおしろ -->
+          <rect x="34" y="40" width="52" height="62" rx="12" fill="#FFF7FD" stroke="#4C3B6E" stroke-width="4"/>
+          <polygon points="60,10 38,42 82,42" fill="#FF9ED2" stroke="#4C3B6E" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- 旗＆キラキラ -->
+          <path d="M60 4 L62 9 L67 11 L62 13 L60 18 L58 13 L53 11 L58 9 Z" fill="#FFE066"/>
+          ${kawaiiFace(60, 68, { eyeColor: '#4C3B6E', mouth: 'happy' })}
+        </svg>`
     }
   ];
 
@@ -499,10 +725,19 @@ window.PuniKuku = window.PuniKuku || {};
     return LIST.find((s) => s.id === id) || LIST[0];
   }
 
-  // ガチャ抽選（持っていないスクイーズが出やすい優しさ設計）
+  function getNormalList() {
+    return LIST.filter((s) => !s.exclusive);
+  }
+
+  function getPremiumList() {
+    return LIST.filter((s) => s.exclusive === 'hard');
+  }
+
+  // 通常ガチャ抽選（通常20種のみ・持っていないスクイーズが出やすい優しさ設計）
   function rollGacha(ownedMap) {
-    const unowned = LIST.filter((s) => !ownedMap[s.id]);
-    const pool = unowned.length > 0 && Math.random() < 0.82 ? unowned : LIST;
+    const normal = getNormalList();
+    const unowned = normal.filter((s) => !ownedMap[s.id]);
+    const pool = unowned.length > 0 && Math.random() < 0.82 ? unowned : normal;
     const totalWeight = pool.reduce((sum, s) => sum + RARITIES[s.rarity].weight, 0);
     let r = Math.random() * totalWeight;
     for (const item of pool) {
@@ -510,6 +745,14 @@ window.PuniKuku = window.PuniKuku || {};
       if (r <= 0) return item;
     }
     return pool[pool.length - 1];
+  }
+
+  // 👑 むずかしい問題専用 プレミアムガチャ（限定8種のみ・未所持をほぼ確定で優遇！）
+  function rollPremiumGacha(ownedMap) {
+    const prem = getPremiumList();
+    const unowned = prem.filter((s) => !ownedMap[s.id]);
+    const pool = unowned.length > 0 ? unowned : prem;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   // パーティクル生成（ぷにぷにしたときにハートや星が飛び出す）
@@ -619,8 +862,11 @@ window.PuniKuku = window.PuniKuku || {};
   App.Squishies = {
     LIST,
     RARITIES,
+    getNormalList,
+    getPremiumList,
     getById,
     rollGacha,
+    rollPremiumGacha,
     attachSquishyPhysics,
     spawnSquishParticles,
     getSquishyImage

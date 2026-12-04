@@ -41,9 +41,11 @@ window.PuniKuku = window.PuniKuku || {};
   function createDefaultState() {
     return {
       gems: 20, // あと10こで最初のガチャができるワクワク設計！
+      stars: 0, // むずかしい問題クリアで貯まる「プレミアムスター」
       totalAnswered: 0,
       totalCorrect: 0,
       bestCombo: 0,
+      hardClears: 0,
       daysPlayed: 1,
       lastPlayedDate: new Date().toISOString().slice(0, 10),
       ownedSquishies: {
@@ -56,6 +58,7 @@ window.PuniKuku = window.PuniKuku || {};
       room: createDefaultRoom(),
       settings: {
         sound: true,
+        bgm: true,
         voice: false,
         inputMode: 'choice', // 'choice' | 'keypad'
         showReadingHint: true
@@ -103,21 +106,24 @@ window.PuniKuku = window.PuniKuku || {};
   }
 
   function recordAnswer(state, a, b, isCorrect) {
-    const key = App.Kuku.getKey(a, b);
-    if (!state.mastery[key]) {
-      state.mastery[key] = { correct: 0, wrong: 0, streak: 0, lastAt: 0 };
-    }
-    const entry = state.mastery[key];
     state.totalAnswered++;
-    if (isCorrect) {
-      state.totalCorrect++;
-      entry.correct++;
-      entry.streak++;
-    } else {
-      entry.wrong++;
-      entry.streak = 0;
+    if (isCorrect) state.totalCorrect++;
+    // 1〜9の範囲は九九ひょうの習熟度に記録
+    if (a >= 1 && a <= 9 && b >= 1 && b <= 9) {
+      const key = App.Kuku.getKey(a, b);
+      if (!state.mastery[key]) {
+        state.mastery[key] = { correct: 0, wrong: 0, streak: 0, lastAt: 0 };
+      }
+      const entry = state.mastery[key];
+      if (isCorrect) {
+        entry.correct++;
+        entry.streak++;
+      } else {
+        entry.wrong++;
+        entry.streak = 0;
+      }
+      entry.lastAt = Date.now();
     }
-    entry.lastAt = Date.now();
     save(state);
   }
 

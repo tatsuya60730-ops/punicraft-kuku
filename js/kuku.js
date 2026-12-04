@@ -114,6 +114,49 @@ window.PuniKuku = window.PuniKuku || {};
     }
   ];
 
+  // 🔥 むずかしい もんだいコース（プレミアムスター🌟が手に入る！）
+  const HARD_COURSES = [
+    {
+      id: 'speed_hard',
+      name: 'スピード 6〜9のだん',
+      desc: 'むずかしい段を 1もん10びょうで 10もん！',
+      badge: '⚡ タイムアタック',
+      count: 10,
+      timeLimitSec: 10,
+      rewardGems: 55,
+      rewardStars: 2,
+      rewardBlock: 'diamond',
+      color: '#FF5C8D',
+      icon: '⚡'
+    },
+    {
+      id: 'mushikui',
+      name: 'はてなブロック 虫くい九九',
+      desc: '「□ × 7 = 42」みたいにかくされた数をあてよう！',
+      badge: '🧩 ぎゃくざん',
+      count: 10,
+      timeLimitSec: 0,
+      rewardGems: 60,
+      rewardStars: 2,
+      rewardBlock: 'amethyst',
+      color: '#8B5CF6',
+      icon: '🧩'
+    },
+    {
+      id: 'super_12',
+      name: '10〜12のだん ちょうせん！',
+      desc: '九九をこえた 10・11・12のだん にチャレンジ！',
+      badge: '👑 ちょうむずかしい',
+      count: 10,
+      timeLimitSec: 0,
+      rewardGems: 75,
+      rewardStars: 3,
+      rewardBlock: 'star_lamp',
+      color: '#F59E0B',
+      icon: '🦄'
+    }
+  ];
+
   function getKey(a, b) {
     return `${a}x${b}`;
   }
@@ -178,16 +221,73 @@ window.PuniKuku = window.PuniKuku || {};
     return scored.slice(0, limit).map(({ a, b, answer }) => ({ a, b, answer }));
   }
 
-  // 4択の選択肢を生成（教育的で紛らわしい隣接値を混ぜる）
-  function generateChoices(a, b) {
+  // むずかしい問題リスト作成
+  function createHardQuestions(courseId) {
+    if (courseId === 'speed_hard') {
+      // 6〜9のだん × 3〜9（特に間違いやすい高難度ペア中心）
+      const pool = [];
+      for (const a of [6, 7, 8, 9]) {
+        for (let b = 3; b <= 9; b++) {
+          pool.push({ a, b, answer: a * b, kind: 'normal' });
+        }
+      }
+      return shuffle(pool).slice(0, 10);
+    }
+
+    if (courseId === 'mushikui') {
+      // 虫くい九九: blank = 'a' (□ × b = p) or 'b' (a × □ = p)
+      const pool = [];
+      for (let a = 3; a <= 9; a++) {
+        for (let b = 2; b <= 9; b++) {
+          const blank = Math.random() < 0.5 ? 'a' : 'b';
+          pool.push({
+            a,
+            b,
+            product: a * b,
+            blank,
+            answer: blank === 'a' ? a : b,
+            kind: 'mushikui'
+          });
+        }
+      }
+      return shuffle(pool).slice(0, 10);
+    }
+
+    // super_12: 10・11・12のだん × 2〜9
+    const pool = [];
+    for (const a of [10, 11, 12]) {
+      for (let b = 2; b <= 9; b++) {
+        pool.push({ a, b, answer: a * b, kind: 'super12' });
+      }
+    }
+    return shuffle(pool).slice(0, 10);
+  }
+
+  // 4択の選択肢を生成（通常・虫くい・10〜12のだん全対応）
+  function generateChoices(a, b, q = null) {
+    if (q && q.kind === 'mushikui') {
+      const ans = q.answer;
+      const cands = new Set();
+      const near = shuffle([ans - 2, ans - 1, ans + 1, ans + 2, ans + 3, ans - 3].filter((v) => v >= 1 && v <= 9 && v !== ans));
+      for (const v of near) {
+        if (cands.size >= 3) break;
+        cands.add(v);
+      }
+      for (let v = 1; v <= 9 && cands.size < 3; v++) {
+        if (v !== ans) cands.add(v);
+      }
+      return shuffle([ans, ...Array.from(cands)]);
+    }
+
     const ans = a * b;
+    const maxVal = a > 9 ? 120 : 81;
     const candidates = new Set();
 
     const offsets = [
       a * Math.max(1, b - 1),
       a * Math.min(9, b + 1),
       Math.max(1, a - 1) * b,
-      Math.min(9, a + 1) * b,
+      Math.min(a > 9 ? 12 : 9, a + 1) * b,
       ans + a,
       ans - a,
       ans + b,
@@ -201,7 +301,7 @@ window.PuniKuku = window.PuniKuku || {};
     ];
 
     const validOffsets = shuffle(
-      offsets.filter((v) => v > 0 && v <= 81 && v !== ans)
+      offsets.filter((v) => v > 0 && v <= maxVal && v !== ans)
     );
 
     for (const v of validOffsets) {
@@ -209,12 +309,11 @@ window.PuniKuku = window.PuniKuku || {};
       candidates.add(v);
     }
 
-    // 万が一足りなければ補充
     let guard = 0;
     while (candidates.size < 3 && guard < 100) {
       guard++;
-      const r = Math.max(1, ans + Math.floor(Math.random() * 13) - 6);
-      if (r !== ans && r <= 81) candidates.add(r);
+      const r = Math.max(1, ans + Math.floor(Math.random() * 15) - 7);
+      if (r !== ans && r <= maxVal) candidates.add(r);
     }
 
     return shuffle([ans, ...Array.from(candidates)]);
@@ -224,11 +323,13 @@ window.PuniKuku = window.PuniKuku || {};
     READINGS,
     DAN_THEMES,
     ADVENTURE_COURSES,
+    HARD_COURSES,
     getKey,
     getReading,
     getQuestionReading,
     createDanQuestions,
     createCourseQuestions,
+    createHardQuestions,
     createWeakQuestions,
     generateChoices
   };
