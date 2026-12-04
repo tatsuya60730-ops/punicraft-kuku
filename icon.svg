@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE3F1"/>
+      <stop offset="100%" stop-color="#D8F3FF"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8EF0C0"/>
+      <stop offset="100%" stop-color="#58D69D"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9CC8"/>
+      <stop offset="100%" stop-color="#FF6FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <!-- Pastel Voxel Squishy Cube -->
+  <path d="M64 20 L108 42 L64 64 L20 42 Z" fill="url(#top)" stroke="#443344" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M20 42 L64 64 L64 108 L20 86 Z" fill="url(#front)" stroke="#443344" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 42 L64 64 L64 108 L108 86 Z" fill="#FF85B8" stroke="#443344" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Cute Squishy Face on left-front -->
+  <circle cx="36" cy="70" r="4" fill="#443344"/>
+  <circle cx="52" cy="78" r="4" fill="#443344"/>
+  <circle cx="34.5" cy="68.5" r="1.5" fill="#FFF"/>
+  <circle cx="50.5" cy="76.5" r="1.5" fill="#FFF"/>
+  <path d="M40 77 Q44 82 48 80" fill="none" stroke="#443344" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="30" cy="74" rx="4" ry="2.5" fill="#FF4D8D" opacity="0.5"/>
+  <ellipse cx="56" cy="85" rx="4" ry="2.5" fill="#FF4D8D" opacity="0.5"/>
+  <!-- Glossy Highlight -->
+  <ellipse cx="64" cy="36" rx="18" ry="6" fill="#FFFFFF" opacity="0.45"/>
+  <!-- Sparkles -->
+  <path d="M102 18 L105 24 L111 27 L105 30 L102 36 L99 30 L93 27 L99 24 Z" fill="#FFD93D"/>
+  <path d="M22 98 L24 102 L28 104 L24 106 L22 110 L20 106 L16 104 L20 102 Z" fill="#7DD3FC"/>
+</svg>

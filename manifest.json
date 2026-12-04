@@ -1,0 +1,18 @@
+{
+  "name": "ぷにクラ九九 - ぷにぷにブロック九九ゲーム",
+  "short_name": "ぷにクラ九九",
+  "description": "スクイーズとブロッククラフトでたのしく九九をおぼえるゲーム",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF6FA",
+  "theme_color": "#FF7EB3",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

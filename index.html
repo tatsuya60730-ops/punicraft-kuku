@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF7EB3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ぷにクラ九九" />
+  <title>ぷにクラ九九 — ぷにぷにブロック九九ゲーム</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- トップヘッダー -->
+    <header class="topbar" id="topbar">
+      <div class="brand" id="brand-btn" role="button" tabindex="0">
+        <span class="brand-cube" aria-hidden="true">🧱</span>
+        <div class="brand-text">
+          <h1>ぷにクラ九九</h1>
+          <span class="brand-sub">ぷにぷに × ブロック</span>
+        </div>
+      </div>
+
+      <!-- PC用タブナビ -->
+      <nav class="desktop-nav" aria-label="メニュー">
+        <button class="nav-pill active" data-tab="home">🎮 あそぶ</button>
+        <button class="nav-pill" data-tab="craft">🏠 おへや</button>
+        <button class="nav-pill" data-tab="collection">🎀 ずかん</button>
+        <button class="nav-pill" data-tab="chart">📊 九九ひょう</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="gem-pill" id="header-gem-btn" title="ガチャをひく">
+          <span class="gem-icon">💎</span>
+          <span id="gem-count">20</span>
+        </button>
+        <button class="icon-btn" id="sound-toggle-btn" title="おとのオン・オフ" aria-label="おとのオン・オフ">🔊</button>
+        <button class="icon-btn" id="settings-btn" title="せってい・おうちのひとへ" aria-label="せってい">⚙️</button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="main-content" id="main-content">
+
+      <!-- ================= 1. ホーム画面 (あそぶ) ================= -->
+      <section class="screen active" id="screen-home">
+        <div class="home-layout">
+          <!-- パートナースクイーズカード -->
+          <div class="card hero-card">
+            <div class="hero-left">
+              <div class="speech-bubble" id="partner-speech">ぷにっと さわってね♡ 九九であそぼう！</div>
+              <div class="partner-stage" id="partner-stage">
+                <div class="squishy-wrap" id="partner-squishy" title="おして ぷにぷにしよう！"></div>
+              </div>
+              <div class="partner-hint">👆 タップ・おしっぱなしで ぷにぷに！</div>
+            </div>
+            <div class="hero-right">
+              <div class="hero-stats">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">おぼえた九九</span>
+                  <strong id="home-mastered">0 / 81</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">スクイーズ</span>
+                  <strong id="home-squishies">2 / 20</strong>
+                </div>
+              </div>
+
+              <div class="mode-switch-box">
+                <span class="mode-switch-label">こたえかた</span>
+                <div class="segmented" id="input-mode-segmented">
+                  <button class="seg-btn active" data-input="choice">🍓 4たく</button>
+                  <button class="seg-btn" data-input="keypad">🔢 すうじ</button>
+                </div>
+              </div>
+
+              <button class="btn btn-pink btn-lg w-full" id="home-gacha-shortcut">
+                🎁 宝箱ガチャをひく <span class="badge-inline">💎30</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- だんべつ ほりほり -->
+          <div class="section-block">
+            <div class="section-head">
+              <h2>⛏️ だんべつ ほりほり</h2>
+              <div class="order-pills" id="order-pills">
+                <button class="order-pill active" data-order="asc">じゅんばん</button>
+                <button class="order-pill" data-order="desc">ぎゃく</button>
+                <button class="order-pill" data-order="random">ばらばら</button>
+              </div>
+            </div>
+            <div class="dan-grid" id="dan-grid"></div>
+          </div>
+
+          <!-- わくわく ぼうけん＆にがてレスキュー -->
+          <div class="section-block">
+            <div class="section-head">
+              <h2>🌈 わくわく ぼうけん</h2>
+              <span class="section-sub">ごほうび たくさん！</span>
+            </div>
+            <div class="course-grid" id="course-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. クイズ / ほりほりバトル画面 ================= -->
+      <section class="screen" id="screen-quiz">
+        <div class="quiz-container">
+          <div class="quiz-top">
+            <button class="btn btn-soft btn-sm" id="quiz-back-btn">← もどる</button>
+            <div class="quiz-progress-wrap">
+              <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+              </div>
+              <span class="quiz-progress-text" id="quiz-progress-text">1 / 9</span>
+            </div>
+            <div class="combo-pill" id="combo-pill">✨ 0コンボ</div>
+          </div>
+
+          <!-- マイクラ風ブロック＆問題ステージ -->
+          <div class="card quiz-stage-card" id="quiz-stage-card">
+            <div class="quiz-biome-badge" id="quiz-biome-badge">🌿 1のだん</div>
+
+            <div class="quiz-stage-body">
+              <!-- 採掘ブロックビジュアル -->
+              <div class="mining-box" id="mining-box">
+                <div class="voxel-block-visual" id="voxel-block-visual">
+                  <div class="voxel-face voxel-top"></div>
+                  <div class="voxel-face voxel-left"></div>
+                  <div class="voxel-face voxel-right"></div>
+                  <div class="voxel-icon" id="voxel-icon">🌿</div>
+                  <div class="voxel-crack" id="voxel-crack"></div>
+                </div>
+                <div class="loot-pop" id="loot-pop"></div>
+              </div>
+
+              <!-- 九九の数式 -->
+              <div class="equation-box">
+                <div class="equation-text" id="equation-text">
+                  <span id="eq-a">3</span>
+                  <span class="eq-op">×</span>
+                  <span id="eq-b">4</span>
+                  <span class="eq-op">=</span>
+                  <span class="eq-ans" id="eq-ans">？</span>
+                </div>
+                <div class="reading-row">
+                  <span class="reading-hint" id="reading-hint">さん し …？</span>
+                  <button class="mini-speak-btn" id="speak-eq-btn" title="こえできく">🔊 よむ</button>
+                  <button class="mini-hint-btn" id="toggle-visual-hint-btn" title="ブロック図をみる">💡 ヒント</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 応援フィードバック -->
+            <div class="quiz-feedback" id="quiz-feedback">ブロックを ほって こたえよう！</div>
+
+            <!-- ビジュアルブロックヒント（かける数 × かけられる数 の図解） -->
+            <div class="visual-hint-box hidden" id="visual-hint-box">
+              <div class="visual-hint-title" id="visual-hint-title">3こ が 4れつ ならんでいるよ！</div>
+              <div class="visual-hint-rows" id="visual-hint-rows"></div>
+            </div>
+          </div>
+
+          <!-- 4択回答エリア -->
+          <div class="choices-grid" id="choices-grid"></div>
+
+          <!-- すうじ入力エリア（スマホ＆PCキーボード両対応） -->
+          <div class="keypad-wrap hidden" id="keypad-wrap">
+            <div class="keypad-grid" id="keypad-grid">
+              <button class="key-btn" data-key="1">1</button>
+              <button class="key-btn" data-key="2">2</button>
+              <button class="key-btn" data-key="3">3</button>
+              <button class="key-btn" data-key="4">4</button>
+              <button class="key-btn" data-key="5">5</button>
+              <button class="key-btn" data-key="6">6</button>
+              <button class="key-btn" data-key="7">7</button>
+              <button class="key-btn" data-key="8">8</button>
+              <button class="key-btn" data-key="9">9</button>
+              <button class="key-btn key-del" data-key="del">⌫ けす</button>
+              <button class="key-btn" data-key="0">0</button>
+              <button class="key-btn key-ok" data-key="ok">OK! ✨</button>
+            </div>
+            <div class="pc-key-hint">💻 パソコンの キーボードでも うちこめるよ！</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. 3Dおへやクラフト画面 ================= -->
+      <section class="screen" id="screen-craft">
+        <div class="craft-layout">
+          <div class="craft-stage-panel card">
+            <div class="craft-toolbar">
+              <div class="tool-group">
+                <button class="tool-btn active" data-tool="place">🧱 おく</button>
+                <button class="tool-btn" data-tool="break">⛏️ とる</button>
+                <button class="tool-btn" data-tool="squish">💖 ぷにぷに</button>
+              </div>
+              <div class="tool-actions">
+                <button class="btn btn-soft btn-sm" id="craft-rotate-btn" title="まわす">🔄 まわす</button>
+                <button class="btn btn-mint btn-sm" id="craft-photo-btn" title="しゃしんをほぞん">📸 しゃしん</button>
+                <button class="btn btn-soft btn-sm" id="craft-reset-btn" title="きれいになおす">🧹 なおす</button>
+              </div>
+            </div>
+
+            <div class="craft-canvas-wrap">
+              <canvas id="craft-canvas"></canvas>
+              <div class="craft-tip" id="craft-tip">タップして ブロックや スクイーズを つもう！</div>
+            </div>
+          </div>
+
+          <div class="craft-palette-panel card">
+            <div class="palette-tabs">
+              <button class="palette-tab active" data-palette="blocks">🧱 ブロック</button>
+              <button class="palette-tab" data-palette="squishies">🎀 スクイーズ</button>
+            </div>
+            <div class="palette-grid" id="craft-palette-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. スクイーズずかん & ガチャ画面 ================= -->
+      <section class="screen" id="screen-collection">
+        <div class="collection-layout">
+          <div class="card gacha-banner">
+            <div class="gacha-banner-art">🎁✨</div>
+            <div class="gacha-banner-info">
+              <h2>ぷにぷに 宝箱ガチャ</h2>
+              <p>九九であつめた ダイヤ💎30こで かわいいスクイーズを クラフトしよう！</p>
+            </div>
+            <button class="btn btn-pink btn-lg" id="gacha-pull-btn">
+              💎30で ひく！
+            </button>
+          </div>
+
+          <div class="section-head">
+            <h2>🎀 スクイーズ ずかん</h2>
+            <span class="collection-count" id="collection-count">2 / 20</span>
+          </div>
+          <div class="squishy-grid" id="squishy-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. 九九ひょう画面 ================= -->
+      <section class="screen" id="screen-chart">
+        <div class="chart-layout">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <div>
+                <h2>📊 できたよ！九九ひょう</h2>
+                <p class="chart-sub">マスを タップすると よみかたと ブロックず が みられるよ！</p>
+              </div>
+              <div class="chart-legend">
+                <span class="leg"><i class="dot lv0"></i>まだ</span>
+                <span class="leg"><i class="dot lv1"></i>れんしゅう</span>
+                <span class="leg"><i class="dot lv2"></i>できた</span>
+                <span class="leg"><i class="dot lv3"></i>キラキラ✨</span>
+              </div>
+            </div>
+            <div class="kuku-table-wrap">
+              <div class="kuku-table" id="kuku-table"></div>
+            </div>
+          </div>
+
+          <div class="card chart-inspector" id="chart-inspector">
+            <div class="inspector-eq" id="inspector-eq">3 × 4 = 12</div>
+            <div class="inspector-reading" id="inspector-reading">さんし じゅうに</div>
+            <button class="btn btn-sky btn-sm" id="inspector-speak-btn">🔊 こえできく</button>
+            <div class="inspector-blocks" id="inspector-blocks"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- スマホ用ボトムナビゲーション -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="スマホメニュー">
+      <button class="bnav-btn active" data-tab="home">
+        <span class="bnav-ic">🎮</span>
+        <span class="bnav-lb">あそぶ</span>
+      </button>
+      <button class="bnav-btn" data-tab="craft">
+        <span class="bnav-ic">🏠</span>
+        <span class="bnav-lb">おへや</span>
+      </button>
+      <button class="bnav-btn" data-tab="collection">
+        <span class="bnav-ic">🎀</span>
+        <span class="bnav-lb">ずかん</span>
+      </button>
+      <button class="bnav-btn" data-tab="chart">
+        <span class="bnav-ic">📊</span>
+        <span class="bnav-lb">九九ひょう</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= モーダル群 ================= -->
+
+  <!-- クリア結果モーダル -->
+  <div class="modal-backdrop hidden" id="modal-result">
+    <div class="modal-card result-modal">
+      <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+      <h2 class="result-title" id="result-title">すごい！ クリア！</h2>
+      <p class="result-sub" id="result-sub">9もんちゅう 9もん せいかい！</p>
+
+      <div class="reward-box" id="reward-box"></div>
+
+      <div class="result-actions">
+        <button class="btn btn-pink btn-lg" id="result-gacha-btn">🎁 ガチャをひく！</button>
+        <button class="btn btn-mint" id="result-retry-btn">🔄 もういっかい</button>
+        <button class="btn btn-sky" id="result-craft-btn">🏠 おへやをかざる</button>
+        <button class="btn btn-soft" id="result-home-btn">🎮 もどる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ガチャ演出＆獲得モーダル -->
+  <div class="modal-backdrop hidden" id="modal-gacha">
+    <div class="modal-card gacha-modal">
+      <div id="gacha-chest-phase">
+        <h2>✨ ぷにぷに宝箱 ✨</h2>
+        <div class="chest-stage" id="chest-stage">
+          <div class="voxel-chest" id="voxel-chest">🎁</div>
+        </div>
+        <p class="gacha-tap-guide">たからばこを タップして あけよう！</p>
+      </div>
+
+      <div id="gacha-reveal-phase" class="hidden">
+        <div class="rarity-pill" id="gacha-rarity">★★★ スーパーレア</div>
+        <h2 id="gacha-new-badge">✨ NEW スクイーズ ゲット！ ✨</h2>
+        <div class="gacha-squishy-stage">
+          <div class="squishy-wrap large" id="gacha-squishy-preview"></div>
+        </div>
+        <div class="gacha-sq-name" id="gacha-sq-name">ダイヤブロックぷに</div>
+        <div class="gacha-sq-feel" id="gacha-sq-feel">ひんやり・ぷるぷに</div>
+        <div class="gacha-bonus-note" id="gacha-bonus-note"></div>
+        <div class="modal-btn-row">
+          <button class="btn btn-pink" id="gacha-set-partner-btn">⭐ パートナーにする</button>
+          <button class="btn btn-soft" id="gacha-close-btn">とじる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スクイーズ詳細（ぷにぷに遊び）モーダル -->
+  <div class="modal-backdrop hidden" id="modal-squishy">
+    <div class="modal-card squishy-detail-modal">
+      <button class="modal-close-x" id="squishy-modal-close" aria-label="とじる">✕</button>
+      <div class="rarity-pill" id="detail-rarity"></div>
+      <h2 id="detail-name">いちごショートぷに</h2>
+      <div class="speech-bubble" id="detail-speech">ぷにっ♡ あま〜い！</div>
+      <div class="detail-squishy-stage">
+        <div class="squishy-wrap large" id="detail-squishy-wrap"></div>
+      </div>
+      <p class="detail-feel" id="detail-feel">さわってみよう！ ぷにぷに・もちもち</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-pink" id="detail-partner-btn">⭐ ホームにかざる</button>
+        <button class="btn btn-mint" id="detail-room-btn">🏠 おへやにおく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定・おうちのひとへモーダル -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-card settings-modal">
+      <button class="modal-close-x" id="settings-close-btn" aria-label="とじる">✕</button>
+      <h2>⚙️ せってい・おうちのひとへ</h2>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>🔊 こうかおん（ぷにぷに音）</span>
+          <input type="checkbox" id="set-sound" checked />
+        </label>
+        <label class="setting-row">
+          <span>🗣️ 九九の こえで よみあげ</span>
+          <input type="checkbox" id="set-voice" />
+        </label>
+        <label class="setting-row">
+          <span>💡 よみかたヒントを ひょうじ</span>
+          <input type="checkbox" id="set-reading-hint" checked />
+        </label>
+        <div class="setting-row">
+          <span>🎹 こたえかた</span>
+          <select id="set-input-mode" class="setting-select">
+            <option value="choice">4たく（えらぶ）</option>
+            <option value="keypad">すうじ入力（うちこむ）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="parent-report">
+        <h3>📈 がくしゅう きろく（保護者向け）</h3>
+        <div class="report-grid" id="parent-report-grid"></div>
+        <div class="weak-list-wrap">
+          <div class="weak-list-label">にがてな九九：</div>
+          <div class="weak-chips" id="parent-weak-chips"></div>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button class="btn btn-danger-soft btn-sm" id="reset-data-btn">データを さいしょからにする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- スクリプト（file:// でも http:// でもそのまま動く構成） -->
+  <script defer src="./js/kuku.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/sound.js"></script>
+  <script defer src="./js/squishies.js"></script>
+  <script defer src="./js/craft.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
