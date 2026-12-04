@@ -4,8 +4,14 @@
 window.PuniKuku = window.PuniKuku || {};
 
 (function (App) {
-  const GRID = 6;
-  const MAX_Y = 4;
+  function getGridSize(state) {
+    return (state && state.roomSize) || 6;
+  }
+
+  function getMaxY(state) {
+    const info = App.Storage.getRoomLevelInfo((state && state.perfectClears) || 0);
+    return info.current.maxY;
+  }
 
   // マイクラ風ゆめかわブロック定義
   const BLOCK_TYPES = {
@@ -101,6 +107,32 @@ window.PuniKuku = window.PuniKuku || {};
       left: '#F9C94E',
       right: '#E8B130',
       detail: 'gem'
+    },
+    // ✨ ノーミスクリア＆超プレミアム限定レアブロック
+    rainbow_block: {
+      name: 'にじブロック',
+      icon: '🌈',
+      top: '#FFB3E6',
+      left: '#A5F3FC',
+      right: '#D8B4FE',
+      detail: 'rainbow'
+    },
+    heart_crystal: {
+      name: 'ハートクリスタル',
+      icon: '💖',
+      top: '#FFC2E2',
+      left: '#FF8FC8',
+      right: '#F46EB2',
+      alpha: 0.88,
+      detail: 'heart'
+    },
+    ribbon_gift: {
+      name: 'リボンギフト',
+      icon: '🎀',
+      top: '#FFF2B2',
+      left: '#FFB3D4',
+      right: '#F593BE',
+      detail: 'ribbon'
     }
   };
 
@@ -115,38 +147,39 @@ window.PuniKuku = window.PuniKuku || {};
     let animFrame = null;
 
     // 座標回転変換 (論理座標 <-> 表示座標)
-    function toView(x, z) {
-      const m = GRID - 1;
+    function toView(x, z, grid) {
+      const m = grid - 1;
       if (rotation === 0) return [x, z];
       if (rotation === 1) return [z, m - x];
       if (rotation === 2) return [m - x, m - z];
       return [m - z, x];
     }
 
-    function fromView(vx, vz) {
-      const m = GRID - 1;
+    function fromView(vx, vz, grid) {
+      const m = grid - 1;
       if (rotation === 0) return [vx, vz];
       if (rotation === 1) return [m - vz, vx];
       if (rotation === 2) return [m - vx, m - vz];
       return [vz, m - vx];
     }
 
-    // キャンバスサイズと等角投影パラメータ
+    // キャンバスサイズと等角投影パラメータ（6x6〜10x10に自動フィット！）
     function getMetrics() {
+      const grid = getGridSize(getState());
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(280, rect.width || 480);
+      const w = Math.max(260, rect.width || 480);
       const h = Math.max(260, rect.height || 360);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
-      const tileW = Math.min(w / (GRID + 1.3), h / (GRID * 0.72 + 2.6));
+      const tileW = Math.min(w / (grid + 1.15), h / (grid * 0.68 + 2.5));
       const tileH = tileW * 0.5;
-      const blockH = tileW * 0.56;
+      const blockH = tileW * 0.55;
       const originX = w / 2;
-      const originY = h * 0.44 - (GRID * tileH) / 2 + blockH * 1.4;
-      return { dpr, w, h, tileW, tileH, blockH, originX, originY };
+      const originY = h * 0.45 - (grid * tileH) / 2 + blockH * 1.35;
+      return { grid, dpr, w, h, tileW, tileH, blockH, originX, originY };
     }
 
     function isoProject(vx, y, vz, m) {
@@ -165,7 +198,8 @@ window.PuniKuku = window.PuniKuku || {};
     }
 
     function getTopBlockAt(x, z, map) {
-      for (let y = MAX_Y; y >= 0; y--) {
+      const maxY = getMaxY(getState());
+      for (let y = maxY; y >= 0; y--) {
         const b = map.get(`${x},${y},${z}`);
         if (b) return b;
       }
@@ -195,9 +229,9 @@ window.PuniKuku = window.PuniKuku || {};
     function drawIslandBase(m) {
       const hw = m.tileW / 2;
       const hh = m.tileH / 2;
-      // 各タイルのベース影
-      for (let vx = 0; vx < GRID; vx++) {
-        for (let vz = 0; vz < GRID; vz++) {
+      const grid = m.grid;
+      for (let vx = 0; vx < grid; vx++) {
+        for (let vz = 0; vz < grid; vz++) {
           const p = isoProject(vx, 0, vz, m);
           const topPts = [
             [p.sx, p.sy],
@@ -209,7 +243,7 @@ window.PuniKuku = window.PuniKuku || {};
           drawPoly(topPts, isEven ? '#F5E8F7' : '#EDE0F5', 'rgba(130, 100, 150, 0.25)', 1);
 
           // 手前の縁に厚みをつける
-          if (vz === GRID - 1) {
+          if (vz === grid - 1) {
             const leftEdge = [
               [p.sx - hw, p.sy + hh],
               [p.sx, p.sy + m.tileH],
@@ -218,7 +252,7 @@ window.PuniKuku = window.PuniKuku || {};
             ];
             drawPoly(leftEdge, '#D5B8E6', 'rgba(100, 72, 120, 0.3)', 1);
           }
-          if (vx === GRID - 1) {
+          if (vx === grid - 1) {
             const rightEdge = [
               [p.sx, p.sy + m.tileH],
               [p.sx + hw, p.sy + hh],
@@ -369,6 +403,40 @@ window.PuniKuku = window.PuniKuku || {};
         ctx.moveTo(p.sx - hw * 0.4, p.sy + hh);
         ctx.quadraticCurveTo(p.sx, p.sy + hh - 4, p.sx + hw * 0.4, p.sy + hh);
         ctx.stroke();
+      } else if (def.detail === 'rainbow') {
+        // 虹色オーロラグラデ＆キラキラ星
+        const rg = ctx.createLinearGradient(p.sx - hw, p.sy, p.sx + hw, p.sy + m.tileH);
+        rg.addColorStop(0, '#FF9EC7');
+        rg.addColorStop(0.35, '#FFE066');
+        rg.addColorStop(0.7, '#7AF0C0');
+        rg.addColorStop(1, '#93C5FD');
+        drawPoly(topPts, rg, strokeColor, 1.2);
+        ctx.fillStyle = '#FFF';
+        ctx.font = `${Math.round(m.tileW * 0.3)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✦', p.sx, p.sy + hh);
+      } else if (def.detail === 'heart') {
+        // 光るハートクリスタル
+        ctx.fillStyle = 'rgba(255, 160, 210, 0.34)';
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy + hh + bh * 0.25, m.tileW * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.font = `${Math.round(m.tileW * 0.34)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', p.sx, p.sy + hh);
+      } else if (def.detail === 'ribbon') {
+        // リボン十字ライン
+        ctx.strokeStyle = '#FFE066';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(p.sx - hw * 0.5, p.sy + hh * 0.5);
+        ctx.lineTo(p.sx + hw * 0.5, p.sy + hh * 1.5);
+        ctx.moveTo(p.sx + hw * 0.5, p.sy + hh * 0.5);
+        ctx.lineTo(p.sx - hw * 0.5, p.sy + hh * 1.5);
+        ctx.stroke();
       }
 
       if (isHover) {
@@ -377,27 +445,28 @@ window.PuniKuku = window.PuniKuku || {};
       ctx.restore();
     }
 
-    // 部屋に飾ったスクイーズを描画（ぷにぷにアニメ対応！）
-    function drawPlacedSquishy(vx, y, vz, squishyId, key, m, isHover) {
+    // 部屋に飾ったスクイーズ／マイクラキャラ・アイテムを描画（ぷにぷに＆バウンスアニメ対応！）
+    function drawPlacedSprite(vx, y, vz, typeStr, key, m, isHover) {
       const p = isoProject(vx, y, vz, m);
-      const img = App.Squishies.getSquishyImage(squishyId, () => render());
+      const isMc = typeStr.startsWith('mc:');
+      const img = isMc
+        ? App.CraftItems && App.CraftItems.getItemImage(typeStr.slice(3), () => render())
+        : App.Squishies.getSquishyImage(typeStr.slice('squishy:'.length), () => render());
       const anim = squishAnims[key];
       let sx = 1;
       let sy = 1;
       if (anim) {
-        // ぼよよんスプリング曲線
         const t = anim.t;
         const bounce = Math.sin(t * Math.PI * 3) * Math.exp(-t * 3.5);
         sx = 1 + bounce * 0.32;
         sy = 1 - bounce * 0.32;
       }
 
-      const size = m.tileW * 0.92;
+      const size = m.tileW * (isMc ? 0.98 : 0.92);
       const cx = p.sx;
       const baseY = p.sy + m.tileH * 0.58;
 
       ctx.save();
-      // 影
       ctx.fillStyle = 'rgba(90, 50, 80, 0.2)';
       ctx.beginPath();
       ctx.ellipse(cx, baseY, size * 0.32 * sx, size * 0.14, 0, 0, Math.PI * 2);
@@ -480,8 +549,9 @@ window.PuniKuku = window.PuniKuku || {};
       const room = getState().room || [];
       // 奥から手前、下から上へソート（ペインターアルゴリズム）
       const sorted = room
+        .filter((b) => b.x < m.grid && b.z < m.grid)
         .map((b) => {
-          const [vx, vz] = toView(b.x, b.z);
+          const [vx, vz] = toView(b.x, b.z, m.grid);
           return { b, vx, vz, depth: (vx + vz) * 10 + b.y };
         })
         .sort((a, c) => a.depth - c.depth);
@@ -493,9 +563,8 @@ window.PuniKuku = window.PuniKuku || {};
           hoverTarget.x === b.x &&
           hoverTarget.z === b.z &&
           hoverTarget.y === b.y;
-        if (b.type.startsWith('squishy:')) {
-          const sqId = b.type.slice('squishy:'.length);
-          drawPlacedSquishy(vx, b.y, vz, sqId, `${b.x},${b.y},${b.z}`, m, isHover);
+        if (b.type.startsWith('squishy:') || b.type.startsWith('mc:')) {
+          drawPlacedSprite(vx, b.y, vz, b.type, `${b.x},${b.y},${b.z}`, m, isHover);
         } else {
           drawCube(vx, b.y, vz, b.type, m, isHover);
         }
@@ -503,7 +572,7 @@ window.PuniKuku = window.PuniKuku || {};
 
       // 空タイルホバー時のハイライト
       if (hoverTarget && hoverTarget.y === -1 && tool === 'place') {
-        const [vx, vz] = toView(hoverTarget.x, hoverTarget.z);
+        const [vx, vz] = toView(hoverTarget.x, hoverTarget.z, m.grid);
         const p = isoProject(vx, 0, vz, m);
         const hw = m.tileW / 2;
         const hh = m.tileH / 2;
@@ -576,15 +645,16 @@ window.PuniKuku = window.PuniKuku || {};
 
       // 手前から奥へ探索
       const sorted = room
+        .filter((b) => b.x < m.grid && b.z < m.grid)
         .map((b) => {
-          const [vx, vz] = toView(b.x, b.z);
+          const [vx, vz] = toView(b.x, b.z, m.grid);
           return { b, vx, vz, depth: (vx + vz) * 10 + b.y };
         })
         .sort((a, c) => c.depth - a.depth);
 
       for (const item of sorted) {
         const { b, vx, vz } = item;
-        if (b.type.startsWith('squishy:')) {
+        if (b.type.startsWith('squishy:') || b.type.startsWith('mc:')) {
           const p = isoProject(vx, b.y, vz, m);
           const cx = p.sx;
           const cy = p.sy + m.tileH * 0.18;
@@ -594,7 +664,6 @@ window.PuniKuku = window.PuniKuku || {};
           }
         } else {
           const p = isoProject(vx, b.y + 1, vz, m);
-          // ブロック全体のバウンディングチェック（ひし形上面＋側面）
           const dx = Math.abs(px - p.sx);
           const topCenterY = p.sy + hh;
           if (dx <= hw && py >= p.sy && py <= p.sy + m.tileH + m.blockH) {
@@ -607,13 +676,13 @@ window.PuniKuku = window.PuniKuku || {};
       }
 
       // 何も乗っていないベースタイルのヒット判定
-      for (let vx = GRID - 1; vx >= 0; vx--) {
-        for (let vz = GRID - 1; vz >= 0; vz--) {
+      for (let vx = m.grid - 1; vx >= 0; vx--) {
+        for (let vz = m.grid - 1; vz >= 0; vz--) {
           const p = isoProject(vx, 0, vz, m);
           const dx = Math.abs(px - p.sx) / hw;
           const dy = Math.abs(py - (p.sy + hh)) / hh;
           if (dx + dy <= 1.05) {
-            const [x, z] = fromView(vx, vz);
+            const [x, z] = fromView(vx, vz, m.grid);
             return { x, y: -1, z, block: null, sx: p.sx, sy: p.sy + hh };
           }
         }
@@ -621,30 +690,40 @@ window.PuniKuku = window.PuniKuku || {};
       return null;
     }
 
+    function interactSprite(hit) {
+      const key = `${hit.x},${hit.y},${hit.z}`;
+      squishAnims[key] = { t: 0 };
+      spawnCanvasParticles(hit.sx, hit.sy);
+      if (hit.block.type.startsWith('mc:')) {
+        if (App.Sound) App.Sound.playPop();
+        const item = App.CraftItems && App.CraftItems.getById(hit.block.type.slice(3));
+        if (item && onToast) onToast(`${item.name}「${item.phrase}」`);
+      } else {
+        if (App.Sound) App.Sound.playSquish();
+        const sq = App.Squishies.getById(hit.block.type.slice('squishy:'.length));
+        if (onToast) onToast(`${sq.name}「${sq.phrase}」`);
+      }
+      startAnimLoop();
+    }
+
     function handleInteract(clientX, clientY) {
       const hit = hitTest(clientX, clientY);
       if (!hit) return;
       const state = getState();
       const map = getBlockMap();
+      const maxY = getMaxY(state);
 
       if (tool === 'squish') {
-        if (hit.block && hit.block.type.startsWith('squishy:')) {
-          const key = `${hit.x},${hit.y},${hit.z}`;
-          squishAnims[key] = { t: 0 };
-          if (App.Sound) App.Sound.playSquish();
-          spawnCanvasParticles(hit.sx, hit.sy);
-          const sq = App.Squishies.getById(hit.block.type.slice('squishy:'.length));
-          if (onToast) onToast(`${sq.name}「${sq.phrase}」`);
-          startAnimLoop();
+        if (hit.block && (hit.block.type.startsWith('squishy:') || hit.block.type.startsWith('mc:'))) {
+          interactSprite(hit);
         } else {
-          if (onToast) onToast('おへやの スクイーズを タップして ぷにぷにしよう！');
+          if (onToast) onToast('おへやの スクイーズや キャラを タップして あそぼう！');
         }
         return;
       }
 
       if (tool === 'break') {
         if (!hit.block) return;
-        // 上に何か乗っていたら一番上を優先して取る
         const top = getTopBlockAt(hit.x, hit.z, map);
         if (!top) return;
         const idx = state.room.findIndex(
@@ -652,8 +731,7 @@ window.PuniKuku = window.PuniKuku || {};
         );
         if (idx >= 0) {
           state.room.splice(idx, 1);
-          // ブロックなら在庫に戻す
-          if (!top.type.startsWith('squishy:')) {
+          if (!top.type.startsWith('squishy:') && !top.type.startsWith('mc:')) {
             state.blocks[top.type] = (state.blocks[top.type] || 0) + 1;
           }
           if (App.Sound) App.Sound.playBreakBlock();
@@ -664,23 +742,16 @@ window.PuniKuku = window.PuniKuku || {};
         return;
       }
 
-      // おくモード (place)
-      // もしすでにスクイーズをタップしたら、そのままぷにぷに反応してあげる（子どもに優しい！）
-      if (hit.block && hit.block.type.startsWith('squishy:')) {
-        const key = `${hit.x},${hit.y},${hit.z}`;
-        squishAnims[key] = { t: 0 };
-        if (App.Sound) App.Sound.playSquish();
-        spawnCanvasParticles(hit.sx, hit.sy);
-        const sq = App.Squishies.getById(hit.block.type.slice('squishy:'.length));
-        if (onToast) onToast(`${sq.name}「${sq.phrase}」`);
-        startAnimLoop();
+      // おくモード (place): スクイーズやキャラをタップしたらそのままリアクション！
+      if (hit.block && (hit.block.type.startsWith('squishy:') || hit.block.type.startsWith('mc:'))) {
+        interactSprite(hit);
         return;
       }
 
       const top = getTopBlockAt(hit.x, hit.z, map);
       const nextY = top ? top.y + 1 : 0;
-      if (nextY > MAX_Y) {
-        if (onToast) onToast('これいじょう たかく つめないよ！');
+      if (nextY > maxY) {
+        if (onToast) onToast(`これいじょう たかく つめないよ！（いま ${maxY}だん まで）`);
         return;
       }
 
@@ -690,11 +761,21 @@ window.PuniKuku = window.PuniKuku || {};
           if (onToast) onToast('まだ もっていない スクイーズだよ！');
           return;
         }
-        // スクイーズはいくつでも飾れる（同じ種類でもOKで自由度高く！）
         state.room.push({ x: hit.x, y: nextY, z: hit.z, type: selectedItem });
-        const key = `${hit.x},${nextY},${hit.z}`;
-        squishAnims[key] = { t: 0 };
+        squishAnims[`${hit.x},${nextY},${hit.z}`] = { t: 0 };
         if (App.Sound) App.Sound.playSquish();
+        spawnCanvasParticles(hit.sx, hit.sy - 14);
+        onStateChange();
+        startAnimLoop();
+      } else if (selectedItem.startsWith('mc:')) {
+        const mcId = selectedItem.slice(3);
+        if (!state.ownedMcItems || !state.ownedMcItems[mcId]) {
+          if (onToast) onToast('九九を クリアして ゲットしよう！');
+          return;
+        }
+        state.room.push({ x: hit.x, y: nextY, z: hit.z, type: selectedItem });
+        squishAnims[`${hit.x},${nextY},${hit.z}`] = { t: 0 };
+        if (App.Sound) App.Sound.playPop();
         spawnCanvasParticles(hit.sx, hit.sy - 14);
         onStateChange();
         startAnimLoop();
@@ -775,16 +856,15 @@ window.PuniKuku = window.PuniKuku || {};
       },
       resetRoom() {
         const state = getState();
-        // いま置いてあるブロックを在庫に戻してから初期化
+        const grid = getGridSize(state);
         for (const b of state.room) {
-          if (!b.type.startsWith('squishy:')) {
+          if (!b.type.startsWith('squishy:') && !b.type.startsWith('mc:')) {
             state.blocks[b.type] = (state.blocks[b.type] || 0) + 1;
           }
         }
-        // 基本の草地面（6x6）だけ敷き直す（消費なし）
         const fresh = [];
-        for (let x = 0; x < GRID; x++) {
-          for (let z = 0; z < GRID; z++) {
+        for (let x = 0; x < grid; x++) {
+          for (let z = 0; z < grid; z++) {
             fresh.push({ x, y: 0, z, type: 'grass' });
           }
         }

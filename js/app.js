@@ -9,6 +9,7 @@ window.PuniKuku = window.PuniKuku || {};
   let selectedOrder = 'asc'; // 'asc' | 'desc' | 'random'
   let craftRoom = null;
   let craftPaletteTab = 'blocks';
+  let collectionFilter = 'all'; // 'all' | 'owned' | 'locked'
 
   // クイズ実行中の状態
   let quiz = null;
@@ -23,13 +24,27 @@ window.PuniKuku = window.PuniKuku || {};
 
   const $ = (id) => document.getElementById(id);
 
-  // ================= トースト通知 =================
+  // ================= トースト通知 & 紙吹雪演出 =================
   function showToast(msg) {
     const el = $('toast');
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function launchConfetti(count = 22) {
+    const emojis = ['✨', '🌈', '💖', '👑', '🏆', '💎', '🌸', '⭐'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      piece.style.left = `${Math.random() * 96 + 2}vw`;
+      piece.style.animationDelay = `${Math.random() * 0.45}s`;
+      piece.style.setProperty('--sway', `${(Math.random() - 0.5) * 140}px`);
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 2500);
+    }
   }
 
   // ================= クイズタイマー管理 =================
@@ -141,8 +156,9 @@ window.PuniKuku = window.PuniKuku || {};
         if (App.Storage.getMasteryLevel(state, a, b) >= 2) mastered++;
       }
     }
-    $('home-mastered').textContent = `${mastered} / 81`;
-    $('home-squishies').textContent = `${Object.keys(state.ownedSquishies).length} / ${App.Squishies.LIST.length}`;
+    if ($('home-mastered')) $('home-mastered').textContent = `${mastered} / 81`;
+    if ($('home-squishies')) $('home-squishies').textContent = `${Object.keys(state.ownedSquishies).length} / ${App.Squishies.LIST.length}`;
+    if ($('home-tickets')) $('home-tickets').textContent = `${state.perfectTickets || 0}まい`;
 
     // パートナースクイーズ描画 & ぷにぷに物理
     const partner = App.Squishies.getById(state.partnerSquishyId);
@@ -580,21 +596,52 @@ window.PuniKuku = window.PuniKuku || {};
     const rate = Math.round((correct / total) * 100);
     const starsLabel = rate === 100 ? '⭐⭐⭐' : rate >= 70 ? '⭐⭐' : '⭐';
 
-    // 報酬計算（ダイヤ＋マイクラブロック＋むずかしい問題ならプレミアムスター🌟！）
+    // 報酬計算（ダイヤ＋マイクラブロック＋むずかしい問題なら🌟＋ノーミスなら🏆チケット＆超レアブロック！）
+    const isNoMiss = correct === total && total > 0;
     const gemBonus = Math.round(quiz.config.rewardGemsBase * (0.5 + 0.5 * (correct / total))) + quiz.maxCombo;
     let earnedStars = 0;
+    let earnedTickets = 0;
+    let miracleBlockKey = null;
+
     if (quiz.config.isHard) {
       const baseStars = quiz.config.rewardStarsBase || 2;
       earnedStars = rate >= 80 ? baseStars : Math.max(1, baseStars - 1);
-      if (rate === 100) earnedStars += 1; // パーフェクトボーナス！
+      if (isNoMiss) earnedStars += 1;
       state.stars = (state.stars || 0) + earnedStars;
       state.hardClears = (state.hardClears || 0) + 1;
     }
 
-    const blockKeys = Object.keys(App.Craft.BLOCK_TYPES);
-    const mainBlock = quiz.config.blockKey || blockKeys[Math.floor(Math.random() * blockKeys.length)];
-    const bonusBlock = quiz.config.isHard ? 'diamond' : blockKeys[Math.floor(Math.random() * blockKeys.length)];
-    const mainBlockQty = rate === 100 ? 4 : 3;
+    if (isNoMiss) {
+      // むずかしい問題ノーミスならチケット2まい（すぐミラクルガチャが引ける！）、通常ノーミスなら1まい
+      earnedTickets = quiz.config.isHard ? 2 : 1;
+      state.perfectTickets = (state.perfectTickets || 0) + earnedTickets;
+      state.perfectClears = (state.perfectClears || 0) + 1;
+      // ノーミス限定のおへや用・超レアブロックもプレゼント！
+      const rareBlocks = ['rainbow_block', 'heart_crystal', 'ribbon_gift'];
+      miracleBlockKey = rareBlocks[Math.floor(Math.random() * rareBlocks.length)];
+      state.blocks[miracleBlockKey] = (state.blocks[miracleBlockKey] || 0) + 2;
+    }
+
+    // 🏝️ ノーミス回数に応じて おへやを自動拡張！
+    const expandResult = App.Storage.syncRoomExpansion(state);
+
+    // 🐾 マイクラ風キャラ・アイテムのアンロックごほうび（未所持があればクリアで1つプレゼント！）
+    let unlockedMcItem = null;
+    if (App.CraftItems && (isNoMiss || quiz.config.isHard || rate >= 70)) {
+      const lockedMc = App.CraftItems.getLockedList(state.ownedMcItems || {});
+      if (lockedMc.length > 0) {
+        unlockedMcItem = lockedMc[Math.floor(Math.random() * lockedMc.length)];
+        state.ownedMcItems = state.ownedMcItems || {};
+        state.ownedMcItems[unlockedMcItem.id] = true;
+      }
+    }
+
+    const normalBlockKeys = Object.keys(App.Craft.BLOCK_TYPES).filter(
+      (k) => !['rainbow_block', 'heart_crystal', 'ribbon_gift'].includes(k)
+    );
+    const mainBlock = quiz.config.blockKey || normalBlockKeys[Math.floor(Math.random() * normalBlockKeys.length)];
+    const bonusBlock = quiz.config.isHard ? 'diamond' : normalBlockKeys[Math.floor(Math.random() * normalBlockKeys.length)];
+    const mainBlockQty = isNoMiss ? 4 : 3;
     const bonusBlockQty = quiz.config.isHard ? 3 : 2;
 
     state.gems += gemBonus;
@@ -603,35 +650,59 @@ window.PuniKuku = window.PuniKuku || {};
     App.Storage.save(state);
     syncHeader();
 
-    if (quiz.config.isHard) {
+    if (isNoMiss) {
+      App.Sound.playMiracleFanfare();
+      launchConfetti(26);
+    } else if (quiz.config.isHard) {
       App.Sound.playLegendFanfare();
     } else {
       App.Sound.playFanfare();
     }
 
     $('quiz-progress-fill').style.width = '100%';
-    $('result-stars').textContent = starsLabel;
-    $('result-title').textContent =
-      quiz.config.isHard
-        ? rate === 100
-          ? 'むずかしい問題 パーフェクト！👑'
-          : 'むずかしい問題 クリア！🔥'
-        : rate === 100
-        ? 'パーフェクト！ だいせいこう👑'
-        : 'よく がんばったね！✨';
+    $('result-stars').textContent = isNoMiss ? '🏆🌈👑' : starsLabel;
+    $('result-title').textContent = isNoMiss
+      ? quiz.config.isHard
+        ? 'ちょうすごい！ むずかしい ノーミス！！🌈'
+        : 'ノーミスクリア！！ パーフェクト🏆'
+      : quiz.config.isHard
+      ? 'むずかしい問題 クリア！🔥'
+      : 'よく がんばったね！✨';
     $('result-sub').textContent = `${total}もんちゅう ${correct}もん いっぱつ せいかい！（さいだい ${quiz.maxCombo}コンボ）`;
 
     const mbDef = App.Craft.BLOCK_TYPES[mainBlock];
     const bbDef = App.Craft.BLOCK_TYPES[bonusBlock];
-    const starChip = earnedStars > 0 ? `<div class="reward-chip" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E;">🌟 プレミアムスター +${earnedStars}</div>` : '';
+    const ticketChip = earnedTickets > 0
+      ? `<div class="reward-chip" style="background:linear-gradient(135deg,#FCE7F3,#FEF3C7,#DBEAFE);border-color:#EC4899;color:#BE185D;">🏆 ノーミスチケット +${earnedTickets}</div>`
+      : '';
+    const miracleBlockChip = miracleBlockKey
+      ? `<div class="reward-chip" style="background:#FFF0FA;border-color:#EC4899;color:#BE185D;">${App.Craft.BLOCK_TYPES[miracleBlockKey].icon} ${App.Craft.BLOCK_TYPES[miracleBlockKey].name} +2</div>`
+      : '';
+    const starChip = earnedStars > 0
+      ? `<div class="reward-chip" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E;">🌟 プレミアムスター +${earnedStars}</div>`
+      : '';
+    const expandChip = expandResult && expandResult.expanded
+      ? `<div class="reward-chip" style="background:#E6FBF1;border-color:#38B37B;color:#145C3A;">🏝️ おへやが ${expandResult.newSize}×${expandResult.newSize} に ひろがったよ！</div>`
+      : '';
+    const mcItemChip = unlockedMcItem
+      ? `<div class="reward-chip" style="background:#EAF3FF;border-color:#60A5FA;color:#1E4B87;">🐾 キャラ・アイテムGET：${unlockedMcItem.name}！</div>`
+      : '';
+
     $('reward-box').innerHTML = `
+      ${expandChip}
+      ${ticketChip}
+      ${mcItemChip}
+      ${miracleBlockChip}
       ${starChip}
       <div class="reward-chip">💎 ダイヤ +${gemBonus}</div>
       <div class="reward-chip">${mbDef.icon} ${mbDef.name} +${mainBlockQty}</div>
       <div class="reward-chip">${bbDef.icon} ${bbDef.name} +${bonusBlockQty}</div>
     `;
 
-    // プレミアムガチャ・通常ガチャボタン表示制御
+    // ミラクル・プレミアム・通常ガチャボタン表示制御
+    if ($('result-miracle-gacha-btn')) {
+      $('result-miracle-gacha-btn').classList.toggle('hidden', (state.perfectTickets || 0) < 2);
+    }
     if ($('result-premium-gacha-btn')) {
       $('result-premium-gacha-btn').classList.toggle('hidden', (state.stars || 0) < 2);
     }
@@ -655,7 +726,25 @@ window.PuniKuku = window.PuniKuku || {};
     );
   }
 
+  function renderRoomExpandBar() {
+    const info = App.Storage.getRoomLevelInfo(state.perfectClears || 0);
+    const cur = info.current;
+    const next = info.next;
+    if ($('room-size-pill')) {
+      $('room-size-pill').textContent = `🏝️ ${cur.grid}×${cur.grid}（Lv.${cur.level} ${cur.label}）`;
+    }
+    if ($('room-expand-text')) {
+      if (next) {
+        const remain = Math.max(1, next.minPerfect - (state.perfectClears || 0));
+        $('room-expand-text').textContent = `あと ${remain}かい ノーミスで ${next.grid}×${next.grid} に ひろがるよ！`;
+      } else {
+        $('room-expand-text').textContent = '👑 MAXひろさ たっせい！ じゆうに つくろう！';
+      }
+    }
+  }
+
   function renderCraftPalette() {
+    renderRoomExpandBar();
     const grid = $('craft-palette-grid');
     grid.innerHTML = '';
     const selected = craftRoom ? craftRoom.getSelectedItem() : 'pink_brick';
@@ -673,6 +762,31 @@ window.PuniKuku = window.PuniKuku || {};
         btn.addEventListener('click', () => {
           ensureCraftRoom();
           craftRoom.setSelectedItem(key);
+          syncCraftToolButtons();
+          renderCraftPalette();
+          App.Sound.playPop();
+        });
+        grid.appendChild(btn);
+      }
+    } else if (craftPaletteTab === 'mc' && App.CraftItems) {
+      const ownedMap = state.ownedMcItems || {};
+      for (const item of App.CraftItems.LIST) {
+        const unlocked = !!ownedMap[item.id];
+        const itemKey = `mc:${item.id}`;
+        const btn = document.createElement('button');
+        btn.className = `palette-item${selected === itemKey ? ' active' : ''}${unlocked ? '' : ' empty'}`;
+        btn.innerHTML = `
+          <span class="palette-item-svg">${item.svg()}</span>
+          <span class="palette-item-name">${unlocked ? item.name : '🔒 ???'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (!unlocked) {
+            App.Sound.playWrong();
+            showToast('九九を クリアすると ゲットできるよ🐾');
+            return;
+          }
+          ensureCraftRoom();
+          craftRoom.setSelectedItem(itemKey);
           syncCraftToolButtons();
           renderCraftPalette();
           App.Sound.playPop();
@@ -716,14 +830,25 @@ window.PuniKuku = window.PuniKuku || {};
     $('craft-tip').textContent = tips[t] || '';
   }
 
-  // ================= スクイーズずかん & ガチャ（通常＆プレミアム） =================
-  function renderSquishyCards(container, list, isPremium) {
+  // ================= スクイーズずかん & ガチャ（通常・プレミアム・ミラクル・全100種） =================
+  function renderSquishyCards(container, list, tier = 'normal') {
     container.innerHTML = '';
-    for (const sq of list) {
+    const filtered = list.filter((sq) => {
+      const owned = !!state.ownedSquishies[sq.id];
+      if (collectionFilter === 'owned') return owned;
+      if (collectionFilter === 'locked') return !owned;
+      return true;
+    });
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:13px;font-weight:800;color:#856E84;padding:10px;">まだ ここには ないよ✨</div>';
+      return;
+    }
+    for (const sq of filtered) {
       const owned = !!state.ownedSquishies[sq.id];
       const rar = App.Squishies.RARITIES[sq.rarity];
       const card = document.createElement('button');
-      card.className = `sq-card${isPremium ? ' premium-card' : ''}${owned ? '' : ' locked'}`;
+      const extraClass = tier === 'miracle' ? ' miracle-card' : tier === 'premium' ? ' premium-card' : '';
+      card.className = `sq-card${extraClass}${owned ? '' : ' locked'}`;
       card.innerHTML = `
         ${state.partnerSquishyId === sq.id ? '<span class="partner-crown" title="パートナー">⭐</span>' : ''}
         <div class="sq-thumb">${sq.svg()}</div>
@@ -733,9 +858,15 @@ window.PuniKuku = window.PuniKuku || {};
       if (owned) {
         card.addEventListener('click', () => openSquishyDetail(sq.id));
       } else {
-        card.addEventListener('click', () =>
-          showToast(isPremium ? '🔥 むずかしい専用 プレミアムガチャで ゲットしよう🌟' : '宝箱ガチャで ゲットしよう🎁')
-        );
+        card.addEventListener('click', () => {
+          if (tier === 'miracle') {
+            showToast('🏆 ノーミス専用 超プレミアムガチャで ゲットしよう🌈');
+          } else if (tier === 'premium') {
+            showToast('🔥 むずかしい専用 プレミアムガチャで ゲットしよう🌟');
+          } else {
+            showToast('宝箱ガチャで ゲットしよう🎁');
+          }
+        });
       }
       container.appendChild(card);
     }
@@ -745,15 +876,22 @@ window.PuniKuku = window.PuniKuku || {};
     syncHeader();
     const normalList = App.Squishies.getNormalList();
     const premList = App.Squishies.getPremiumList();
+    const mirList = App.Squishies.getMiracleList();
 
     const normalOwned = normalList.filter((s) => state.ownedSquishies[s.id]).length;
     const premOwned = premList.filter((s) => state.ownedSquishies[s.id]).length;
+    const mirOwned = mirList.filter((s) => state.ownedSquishies[s.id]).length;
+    const totalOwned = normalOwned + premOwned + mirOwned;
 
+    if ($('collection-total-badge')) $('collection-total-badge').textContent = `ぜんぶで ${totalOwned} / ${App.Squishies.LIST.length} ゲット！`;
+    if ($('collection-tickets')) $('collection-tickets').textContent = state.perfectTickets || 0;
     if ($('collection-count')) $('collection-count').textContent = `${normalOwned} / ${normalList.length}`;
     if ($('premium-collection-count')) $('premium-collection-count').textContent = `${premOwned} / ${premList.length}`;
+    if ($('miracle-collection-count')) $('miracle-collection-count').textContent = `${mirOwned} / ${mirList.length}`;
 
-    if ($('premium-squishy-grid')) renderSquishyCards($('premium-squishy-grid'), premList, true);
-    if ($('squishy-grid')) renderSquishyCards($('squishy-grid'), normalList, false);
+    if ($('miracle-squishy-grid')) renderSquishyCards($('miracle-squishy-grid'), mirList, 'miracle');
+    if ($('premium-squishy-grid')) renderSquishyCards($('premium-squishy-grid'), premList, 'premium');
+    if ($('squishy-grid')) renderSquishyCards($('squishy-grid'), normalList, 'normal');
   }
 
   function openSquishyDetail(sqId) {
@@ -785,8 +923,17 @@ window.PuniKuku = window.PuniKuku || {};
   function startGachaFlow(kind = 'normal') {
     currentGachaKind = kind;
     const isPremium = kind === 'premium';
+    const isMiracle = kind === 'miracle';
 
-    if (isPremium) {
+    if (isMiracle) {
+      const tickets = state.perfectTickets || 0;
+      if (tickets < 2) {
+        App.Sound.playWrong();
+        showToast(`🏆 ノーミスチケットが あと ${2 - tickets}まい たりないよ！ノーミスクリアを めざそう🌈`);
+        return;
+      }
+      state.perfectTickets = tickets - 2;
+    } else if (isPremium) {
       const stars = state.stars || 0;
       if (stars < 2) {
         App.Sound.playWrong();
@@ -807,9 +954,18 @@ window.PuniKuku = window.PuniKuku || {};
     syncHeader();
 
     $('gacha-modal-card').classList.toggle('premium-modal', isPremium);
-    $('gacha-chest-title').textContent = isPremium ? '👑 プレミアム限定 宝箱 ✨' : '✨ ぷにぷに宝箱 ✨';
-    $('voxel-chest').textContent = isPremium ? '👑' : '🎁';
-    $('gacha-tap-guide').textContent = isPremium ? 'おうかん宝箱を タップして あけよう！' : 'たからばこを タップして あけよう！';
+    $('gacha-modal-card').classList.toggle('miracle-modal', isMiracle);
+    $('gacha-chest-title').textContent = isMiracle
+      ? '🌈✨ 超プレミアム ミラクル宝箱 ✨🌈'
+      : isPremium
+      ? '👑 プレミアム限定 宝箱 ✨'
+      : '✨ ぷにぷに宝箱 ✨';
+    $('voxel-chest').textContent = isMiracle ? '🏆' : isPremium ? '👑' : '🎁';
+    $('gacha-tap-guide').textContent = isMiracle
+      ? 'にじいろトロフィー宝箱を タップして あけよう！'
+      : isPremium
+      ? 'おうかん宝箱を タップして あけよう！'
+      : 'たからばこを タップして あけよう！';
 
     $('gacha-chest-phase').classList.remove('hidden');
     $('gacha-reveal-phase').classList.add('hidden');
@@ -826,7 +982,10 @@ window.PuniKuku = window.PuniKuku || {};
 
     setTimeout(() => {
       const isPremium = currentGachaKind === 'premium';
-      const won = isPremium
+      const isMiracle = currentGachaKind === 'miracle';
+      const won = isMiracle
+        ? App.Squishies.rollMiracleGacha(state.ownedSquishies)
+        : isPremium
         ? App.Squishies.rollPremiumGacha(state.ownedSquishies)
         : App.Squishies.rollGacha(state.ownedSquishies);
 
@@ -835,7 +994,14 @@ window.PuniKuku = window.PuniKuku || {};
       state.ownedSquishies[won.id] = (state.ownedSquishies[won.id] || 0) + 1;
 
       let bonusText = 'おへやにも かざれるよ🏠';
-      if (!isNew) {
+      if (isMiracle) {
+        // ミラクルガチャは毎回おまけで超レアおへやブロックもプレゼント！
+        state.blocks.rainbow_block = (state.blocks.rainbow_block || 0) + 3;
+        state.blocks.heart_crystal = (state.blocks.heart_crystal || 0) + 2;
+        bonusText = isNew
+          ? 'おまけで 🌈にじブロック+3 & 💖ハートクリスタル+2 も ゲット！'
+          : '超プレミアム コンプおまけ！🌈にじブロック+3 & 💖ハートクリスタル+2 ゲット！';
+      } else if (!isNew) {
         state.blocks.diamond = (state.blocks.diamond || 0) + (isPremium ? 4 : 2);
         state.blocks.star_lamp = (state.blocks.star_lamp || 0) + (isPremium ? 4 : 2);
         bonusText = isPremium
@@ -849,7 +1015,9 @@ window.PuniKuku = window.PuniKuku || {};
       $('gacha-rarity').style.background = rar.bg;
       $('gacha-rarity').style.color = rar.color;
       $('gacha-new-badge').textContent = isNew
-        ? isPremium
+        ? isMiracle
+          ? '🌈✨ 超プレミアム ゲット！！ ✨🌈'
+          : isPremium
           ? '👑 プレミアム限定 ゲット！ 👑'
           : '✨ NEW スクイーズ ゲット！ ✨'
         : '💖 なかよしパワーアップ！ 💖';
@@ -864,7 +1032,10 @@ window.PuniKuku = window.PuniKuku || {};
 
       $('gacha-chest-phase').classList.add('hidden');
       $('gacha-reveal-phase').classList.remove('hidden');
-      if (isPremium) {
+      if (isMiracle) {
+        App.Sound.playMiracleFanfare();
+        launchConfetti(30);
+      } else if (isPremium) {
         App.Sound.playLegendFanfare();
       } else {
         App.Sound.playFanfare();
@@ -939,7 +1110,7 @@ window.PuniKuku = window.PuniKuku || {};
     $('parent-report-grid').innerHTML = `
       <div class="report-cell"><span>といた数</span><strong>${state.totalAnswered}</strong></div>
       <div class="report-cell"><span>せいかい率</span><strong>${acc}%</strong></div>
-      <div class="report-cell"><span>おぼえた九九</span><strong>${mastered}/81</strong></div>
+      <div class="report-cell"><span>ノーミス回数</span><strong>🏆${state.perfectClears || 0}</strong></div>
     `;
 
     const weaks = App.Kuku.createWeakQuestions(state.mastery, 12);
@@ -1019,6 +1190,12 @@ window.PuniKuku = window.PuniKuku || {};
       switchTab('collection');
       startGachaFlow('normal');
     });
+    if ($('home-ticket-stat')) {
+      $('home-ticket-stat').addEventListener('click', () => {
+        switchTab('collection');
+        startGachaFlow('miracle');
+      });
+    }
 
     // クイズ画面ボタン
     $('quiz-back-btn').addEventListener('click', () => {
@@ -1077,6 +1254,13 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     // 結果モーダル
+    if ($('result-miracle-gacha-btn')) {
+      $('result-miracle-gacha-btn').addEventListener('click', () => {
+        $('modal-result').classList.add('hidden');
+        switchTab('collection');
+        startGachaFlow('miracle');
+      });
+    }
     if ($('result-premium-gacha-btn')) {
       $('result-premium-gacha-btn').addEventListener('click', () => {
         $('modal-result').classList.add('hidden');
@@ -1145,10 +1329,25 @@ window.PuniKuku = window.PuniKuku || {};
       }
     });
 
-    // ガチャ（通常＆プレミアム）
+    // ずかんフィルター切替
+    document.querySelectorAll('#collection-filter-bar .filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        collectionFilter = btn.dataset.filter;
+        document.querySelectorAll('#collection-filter-bar .filter-pill').forEach((b) =>
+          b.classList.toggle('active', b === btn)
+        );
+        App.Sound.playPop();
+        renderCollection();
+      });
+    });
+
+    // ガチャ（通常・プレミアム・ミラクル）
     $('gacha-pull-btn').addEventListener('click', () => startGachaFlow('normal'));
     if ($('premium-gacha-pull-btn')) {
       $('premium-gacha-pull-btn').addEventListener('click', () => startGachaFlow('premium'));
+    }
+    if ($('miracle-gacha-pull-btn')) {
+      $('miracle-gacha-pull-btn').addEventListener('click', () => startGachaFlow('miracle'));
     }
     $('voxel-chest').addEventListener('click', openGachaChest);
     $('gacha-close-btn').addEventListener('click', () => $('modal-gacha').classList.add('hidden'));

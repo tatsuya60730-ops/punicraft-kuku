@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=4" />
+  <link rel="stylesheet" href="./css/style.css?v=6" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -67,15 +67,19 @@
               <div class="partner-hint">👆 タップ・おしっぱなしで ぷにぷに！</div>
             </div>
             <div class="hero-right">
-              <div class="hero-stats">
+              <div class="hero-stats hero-stats-3">
                 <div class="mini-stat">
                   <span class="mini-stat-label">おぼえた九九</span>
                   <strong id="home-mastered">0 / 81</strong>
                 </div>
                 <div class="mini-stat">
                   <span class="mini-stat-label">スクイーズ</span>
-                  <strong id="home-squishies">2 / 20</strong>
+                  <strong id="home-squishies">2 / 100</strong>
                 </div>
+                <button class="mini-stat mini-stat-ticket" id="home-ticket-stat" title="ノーミス専用 ミラクルガチャへ">
+                  <span class="mini-stat-label">🏆 ノーミス</span>
+                  <strong id="home-tickets">0まい</strong>
+                </button>
               </div>
 
               <div class="mode-switch-box">
@@ -232,15 +236,21 @@
               </div>
             </div>
 
+            <div class="room-expand-bar" id="room-expand-bar">
+              <span class="room-size-pill" id="room-size-pill">🏝️ 6×6（Lv.1）</span>
+              <span class="room-expand-text" id="room-expand-text">あと 1かい ノーミスで 7×7 に ひろがるよ！</span>
+            </div>
+
             <div class="craft-canvas-wrap">
               <canvas id="craft-canvas"></canvas>
-              <div class="craft-tip" id="craft-tip">タップして ブロックや スクイーズを つもう！</div>
+              <div class="craft-tip" id="craft-tip">タップして ブロックや キャラ・スクイーズを おこう！</div>
             </div>
           </div>
 
           <div class="craft-palette-panel card">
-            <div class="palette-tabs">
+            <div class="palette-tabs palette-tabs-3">
               <button class="palette-tab active" data-palette="blocks">🧱 ブロック</button>
+              <button class="palette-tab" data-palette="mc">🐾 キャラ</button>
               <button class="palette-tab" data-palette="squishies">🎀 スクイーズ</button>
             </div>
             <div class="palette-grid" id="craft-palette-grid"></div>
@@ -251,7 +261,7 @@
       <!-- ================= 4. スクイーズずかん & ガチャ画面 ================= -->
       <section class="screen" id="screen-collection">
         <div class="collection-layout">
-          <div class="gacha-banners-grid">
+          <div class="gacha-banners-grid gacha-banners-3">
             <div class="card gacha-banner">
               <div class="gacha-banner-art">🎁✨</div>
               <div class="gacha-banner-info">
@@ -268,23 +278,51 @@
               <div class="gacha-banner-info">
                 <span class="premium-tag">🔥 むずかしい問題 専用！</span>
                 <h2>プレミアム限定ガチャ</h2>
-                <p>むずかしい問題でもらえる ほし🌟2こで <strong>ウーパールーパー</strong>や<strong>エンダードラゴン</strong>など限定8種が出るよ！</p>
+                <p>むずかしい問題でもらえる ほし🌟2こで <strong>ウーパールーパー</strong>や<strong>エンダードラゴン</strong>など限定20種！</p>
               </div>
               <button class="btn btn-gold btn-lg" id="premium-gacha-pull-btn">
                 🌟2で ひく！
               </button>
             </div>
+
+            <div class="card gacha-banner miracle-gacha-banner">
+              <div class="gacha-banner-art">🏆🌈</div>
+              <div class="gacha-banner-info">
+                <span class="miracle-tag">✨ ノーミスクリア 専用！</span>
+                <h2>超プレミアム ミラクルガチャ</h2>
+                <p>1回もまちがえずにクリアでもらえる <strong>🏆ノーミスチケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム14種＆にじブロック</strong>をゲット！</p>
+              </div>
+              <button class="btn btn-miracle btn-lg" id="miracle-gacha-pull-btn">
+                🏆2で ひく！
+              </button>
+            </div>
+          </div>
+
+          <!-- 100種類見やすく探せるフィルターバー -->
+          <div class="collection-filter-bar" id="collection-filter-bar">
+            <span class="collection-total-badge" id="collection-total-badge">ぜんぶで 2 / 100 ゲット！</span>
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all">ぜんぶ</button>
+              <button class="filter-pill" data-filter="owned">もってる</button>
+              <button class="filter-pill" data-filter="locked">まだ</button>
+            </div>
           </div>
 
           <div class="section-head">
+            <h2>🌈✨ ノーミス限定 超プレミアムずかん</h2>
+            <span class="collection-count miracle-count" id="miracle-collection-count">0 / 14</span>
+          </div>
+          <div class="squishy-grid" id="miracle-squishy-grid"></div>
+
+          <div class="section-head" style="margin-top: 8px;">
             <h2>👑 むずかしい限定 プレミアムずかん</h2>
-            <span class="collection-count premium-count" id="premium-collection-count">0 / 8</span>
+            <span class="collection-count premium-count" id="premium-collection-count">0 / 20</span>
           </div>
           <div class="squishy-grid" id="premium-squishy-grid"></div>
 
           <div class="section-head" style="margin-top: 8px;">
             <h2>🎀 ぷにぷに スクイーズ ずかん</h2>
-            <span class="collection-count" id="collection-count">2 / 20</span>
+            <span class="collection-count" id="collection-count">2 / 66</span>
           </div>
           <div class="squishy-grid" id="squishy-grid"></div>
         </div>
@@ -355,6 +393,7 @@
       <div class="reward-box" id="reward-box"></div>
 
       <div class="result-actions">
+        <button class="btn btn-miracle btn-lg hidden" id="result-miracle-gacha-btn">🌈 超プレミアムガチャをひく！(🏆2)</button>
         <button class="btn btn-gold btn-lg hidden" id="result-premium-gacha-btn">👑 プレミアムガチャをひく！</button>
         <button class="btn btn-pink btn-lg" id="result-gacha-btn">🎁 ガチャをひく！</button>
         <button class="btn btn-mint" id="result-retry-btn">🔄 もういっかい</button>
@@ -461,11 +500,13 @@
   <div class="toast hidden" id="toast"></div>
 
   <!-- スクリプト（file:// でも http:// でもそのまま動く構成・キャッシュバスティング付き） -->
-  <script defer src="./js/kuku.js?v=4"></script>
-  <script defer src="./js/storage.js?v=4"></script>
-  <script defer src="./js/sound.js?v=4"></script>
-  <script defer src="./js/squishies.js?v=4"></script>
-  <script defer src="./js/craft.js?v=4"></script>
-  <script defer src="./js/app.js?v=4"></script>
+  <script defer src="./js/kuku.js?v=6"></script>
+  <script defer src="./js/craft_items.js?v=6"></script>
+  <script defer src="./js/storage.js?v=6"></script>
+  <script defer src="./js/sound.js?v=6"></script>
+  <script defer src="./js/squishies.js?v=6"></script>
+  <script defer src="./js/squishies_extra.js?v=6"></script>
+  <script defer src="./js/craft.js?v=6"></script>
+  <script defer src="./js/app.js?v=6"></script>
 </body>
 </html>

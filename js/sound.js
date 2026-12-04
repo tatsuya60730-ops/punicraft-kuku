@@ -379,6 +379,29 @@ window.PuniKuku = window.PuniKuku || {};
     });
   }
 
+  // 🌈 超プレミアム（ミラクル）ガチャ用のキラキラ虹色ファンファーレ
+  function playMiracleFanfare() {
+    if (!sfxEnabled) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.51, 1567.98, 2093.0];
+    notes.forEach((freq, i) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+      const t = now + i * 0.075;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.19, t + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.58);
+    });
+  }
+
   // 日本語読み上げ（九九のうたリズム用・任意ON）
   function speak(text) {
     if (!voiceEnabled || !window.speechSynthesis) return;
@@ -408,6 +431,7 @@ window.PuniKuku = window.PuniKuku || {};
     playBreakBlock,
     playFanfare,
     playLegendFanfare,
+    playMiracleFanfare,
     speak
   };
 })(window.PuniKuku);

@@ -20,12 +20,33 @@ window.PuniKuku = window.PuniKuku || {};
     gold: 2
   };
 
-  function createDefaultRoom() {
-    // 初期の小さくてかわいいお庭（6x6, レイヤー0に少し草とお花を配置）
+  // ノーミス達成回数に応じた おへや拡張レベル定義
+  const ROOM_LEVELS = [
+    { level: 1, minPerfect: 0, grid: 6, maxY: 4, label: 'はじめの しま' },
+    { level: 2, minPerfect: 1, grid: 7, maxY: 5, label: 'ひろい しま' },
+    { level: 3, minPerfect: 3, grid: 8, maxY: 5, label: 'おおきな しま' },
+    { level: 4, minPerfect: 6, grid: 9, maxY: 6, label: 'おしろの しま' },
+    { level: 5, minPerfect: 10, grid: 10, maxY: 6, label: 'でんせつの だいしま' }
+  ];
+
+  function getRoomLevelInfo(perfectClears = 0) {
+    let cur = ROOM_LEVELS[0];
+    let next = null;
+    for (let i = 0; i < ROOM_LEVELS.length; i++) {
+      if (perfectClears >= ROOM_LEVELS[i].minPerfect) {
+        cur = ROOM_LEVELS[i];
+        next = ROOM_LEVELS[i + 1] || null;
+      }
+    }
+    return { current: cur, next };
+  }
+
+  function createDefaultRoom(gridSize = 6) {
+    // 初期の小さくてかわいいお庭（6x6, レイヤー0に草を敷いて少しデコ）
     const blocks = [];
-    for (let x = 0; x < 6; x++) {
-      for (let z = 0; z < 6; z++) {
-        blocks.push({ x, y: 0, z, type: (x + z) % 2 === 0 ? 'grass' : 'grass' });
+    for (let x = 0; x < gridSize; x++) {
+      for (let z = 0; z < gridSize; z++) {
+        blocks.push({ x, y: 0, z, type: 'grass' });
       }
     }
     // ちょこっと可愛い初期デコ
@@ -35,13 +56,45 @@ window.PuniKuku = window.PuniKuku || {};
     blocks.push({ x: 4, y: 1, z: 1, type: 'flower' });
     blocks.push({ x: 4, y: 1, z: 4, type: 'cake' });
     blocks.push({ x: 2, y: 1, z: 3, type: 'squishy:strawberry_cake' });
+    blocks.push({ x: 3, y: 1, z: 2, type: 'mc:mc_wolf' });
     return blocks;
+  }
+
+  function createDefaultOwnedMcItems() {
+    const map = {};
+    const starters = App.CraftItems ? App.CraftItems.getStarterIds() : ['mc_wolf', 'mc_pink_sheep', 'mc_cat', 'mc_crafting_table', 'mc_chest', 'mc_bed', 'mc_torch', 'mc_bookshelf'];
+    for (const id of starters) map[id] = true;
+    return map;
+  }
+
+  // おへやが広がったとき、新しく増えた外周マスに草ブロックを自動で敷く（既存の配置はそのまま維持！）
+  function syncRoomExpansion(state) {
+    const info = getRoomLevelInfo(state.perfectClears || 0);
+    const oldSize = state.roomSize || 6;
+    const newSize = info.current.grid;
+    if (newSize > oldSize) {
+      const existing = new Set((state.room || []).map((b) => `${b.x},${b.y},${b.z}`));
+      for (let x = 0; x < newSize; x++) {
+        for (let z = 0; z < newSize; z++) {
+          if ((x >= oldSize || z >= oldSize) && !existing.has(`${x},0,${z}`)) {
+            state.room.push({ x, y: 0, z, type: 'grass' });
+          }
+        }
+      }
+      state.roomSize = newSize;
+      return { expanded: true, oldSize, newSize, levelInfo: info.current };
+    }
+    state.roomSize = Math.max(oldSize, newSize);
+    return { expanded: false, oldSize, newSize: state.roomSize, levelInfo: info.current };
   }
 
   function createDefaultState() {
     return {
       gems: 20, // あと10こで最初のガチャができるワクワク設計！
       stars: 0, // むずかしい問題クリアで貯まる「プレミアムスター」
+      perfectTickets: 0, // ノーミスクリア専用「ノーミスチケット🏆」
+      perfectClears: 0, // ノーミス達成回数
+      roomSize: 6, // 6x6 からスタート → ノーミスで最大 10x10 に拡張！
       totalAnswered: 0,
       totalCorrect: 0,
       bestCombo: 0,
@@ -52,10 +105,11 @@ window.PuniKuku = window.PuniKuku || {};
         strawberry_cake: 1,
         pastel_creeper: 1
       },
+      ownedMcItems: createDefaultOwnedMcItems(),
       partnerSquishyId: 'strawberry_cake',
       blocks: Object.assign({}, DEFAULT_BLOCKS),
       mastery: {}, // key: '3x4' -> { correct, wrong, streak, lastAt }
-      room: createDefaultRoom(),
+      room: createDefaultRoom(6),
       settings: {
         sound: true,
         bgm: true,
@@ -76,9 +130,11 @@ window.PuniKuku = window.PuniKuku || {};
       merged.settings = Object.assign(base.settings, parsed.settings || {});
       merged.blocks = Object.assign(base.blocks, parsed.blocks || {});
       merged.ownedSquishies = Object.assign({}, base.ownedSquishies, parsed.ownedSquishies || {});
+      merged.ownedMcItems = Object.assign({}, base.ownedMcItems, parsed.ownedMcItems || {});
       if (!Array.isArray(merged.room) || merged.room.length === 0) {
-        merged.room = createDefaultRoom();
+        merged.room = createDefaultRoom(merged.roomSize || 6);
       }
+      syncRoomExpansion(merged);
       // 日数更新
       const today = new Date().toISOString().slice(0, 10);
       if (merged.lastPlayedDate !== today) {
@@ -145,6 +201,9 @@ window.PuniKuku = window.PuniKuku || {};
   }
 
   App.Storage = {
+    ROOM_LEVELS,
+    getRoomLevelInfo,
+    syncRoomExpansion,
     load,
     save,
     reset,

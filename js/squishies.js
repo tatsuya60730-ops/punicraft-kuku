@@ -51,7 +51,8 @@ window.PuniKuku = window.PuniKuku || {};
     rare: { label: '★★ レア', color: '#4CC3F7', bg: '#E5F7FF', weight: 32 },
     super: { label: '★★★ スーパーレア', color: '#A78BFA', bg: '#F2ECFF', weight: 16 },
     rainbow: { label: '🌈 レインボー', color: '#FF6FA8', bg: '#FFF0F7', weight: 7 },
-    legend: { label: '👑 むずかしい限定', color: '#B45309', bg: '#FEF3C7', weight: 20 }
+    legend: { label: '👑 むずかしい限定', color: '#B45309', bg: '#FEF3C7', weight: 20 },
+    miracle: { label: '🌈✨ 超プレミアム', color: '#BE185D', bg: 'linear-gradient(135deg,#FCE7F3,#FEF3C7,#DBEAFE)', weight: 20 }
   };
 
   // 20種類のオリジナル「マイクラ × スクイーズ」コレクション
@@ -718,6 +719,189 @@ window.PuniKuku = window.PuniKuku || {};
           <path d="M60 4 L62 9 L67 11 L62 13 L60 18 L58 13 L53 11 L58 9 Z" fill="#FFE066"/>
           ${kawaiiFace(60, 68, { eyeColor: '#4C3B6E', mouth: 'happy' })}
         </svg>`
+    },
+
+    // ========= 🌈✨ ノーミスクリア専用 超プレミアム（ミラクル）スクイーズ (6種類) =========
+    {
+      id: 'miracle_angel_cat',
+      name: 'エンジェルねこぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#FF9AD5',
+      feel: 'てんしの ふわもち・超プレミアム✨',
+      phrase: 'ノーミス すごすぎるにゃん👼💖',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="angWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#FFE0F5"/>
+            </linearGradient>
+          </defs>
+          <!-- 天使の輪 -->
+          <ellipse cx="60" cy="14" rx="18" ry="5.5" fill="none" stroke="#FFD43B" stroke-width="4.5"/>
+          <!-- はね -->
+          <path d="M26 70 C4 62 4 38 24 44 C12 28 32 24 38 46 Z" fill="url(#angWing)" stroke="#6B4C6E" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M94 70 C116 62 116 38 96 44 C108 28 88 24 82 46 Z" fill="url(#angWing)" stroke="#6B4C6E" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- ねこみみ -->
+          <path d="M32 48 L36 22 L54 38 Z" fill="#FFF8FD" stroke="#6B4C6E" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M88 48 L84 22 L66 38 Z" fill="#FFF8FD" stroke="#6B4C6E" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M37 42 L39 30 L48 39 Z" fill="#FFB8DF"/>
+          <path d="M83 42 L81 30 L72 39 Z" fill="#FFB8DF"/>
+          <!-- もちもち本体 -->
+          <ellipse cx="60" cy="68" rx="38" ry="34" fill="#FFF9FE" stroke="#6B4C6E" stroke-width="4"/>
+          <ellipse cx="47" cy="46" rx="14" ry="4.5" fill="#FFF" opacity="0.9"/>
+          <!-- ハート宝石 -->
+          <path d="M60 98 C52 92 49 87 52 83 C55 80 58 82 60 85 C62 82 65 80 68 83 C71 87 68 92 60 98 Z" fill="#FF6FA8" stroke="#6B4C6E" stroke-width="2.2"/>
+          ${kawaiiFace(60, 64, { eyeColor: '#5B3A5E', mouth: 'cat' })}
+          <path d="M102 18 L104 23 L109 25 L104 27 L102 32 L100 27 L95 25 L100 23 Z" fill="#FFE066"/>
+        </svg>`
+    },
+    {
+      id: 'miracle_beacon',
+      name: 'ゆめかわビーコンぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#67E8F9',
+      feel: 'きらめきガラス＆ぷるぷに✨',
+      phrase: 'にじいろビーム 発射ー！！🌈',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#9AF0FF" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#FFB3E6" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#FFE066" stop-opacity="0.1"/>
+            </linearGradient>
+          </defs>
+          <!-- レインボービーコン光柱 -->
+          <rect x="46" y="4" width="28" height="46" rx="10" fill="url(#beamG)"/>
+          <!-- 外側ガラスキューブ -->
+          <rect x="20" y="32" width="80" height="72" rx="18" fill="#DDF9FF" stroke="#2D6A87" stroke-width="4"/>
+          <!-- 内側ネザースターコア -->
+          <rect x="33" y="44" width="54" height="44" rx="12" fill="#80EDFF" stroke="#2D6A87" stroke-width="3"/>
+          <!-- 土台（パステル黒曜石風） -->
+          <rect x="26" y="88" width="68" height="14" rx="6" fill="#6D4C9E" stroke="#2D2047" stroke-width="3"/>
+          <ellipse cx="44" cy="40" rx="14" ry="4" fill="#FFF" opacity="0.8"/>
+          ${kawaiiFace(60, 64, { eyeColor: '#1E4C63', mouth: 'happy' })}
+          <path d="M18 16 L20 21 L25 23 L20 25 L18 30 L16 25 L11 23 L16 21 Z" fill="#FFE066"/>
+          <path d="M102 18 L104 23 L109 25 L104 27 L102 32 L100 27 L95 25 L100 23 Z" fill="#FF85B3"/>
+        </svg>`
+    },
+    {
+      id: 'miracle_diamond_princess',
+      name: 'ダイヤプリンセスぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#7DD3FC',
+      feel: 'うるつや宝石・ぷにぷに💎👑',
+      phrase: 'パーフェクトの プリンセスだよ👑',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="diaPri" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E0F7FF"/>
+              <stop offset="45%" stop-color="#8CE9FF"/>
+              <stop offset="100%" stop-color="#FBCFE8"/>
+            </linearGradient>
+          </defs>
+          <!-- キラキラティアラ -->
+          <path d="M36 32 L40 12 L52 24 L60 8 L68 24 L80 12 L84 32 Z" fill="#FFE066" stroke="#7A5218" stroke-width="3.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="20" r="4.5" fill="#FF6FA8"/>
+          <!-- ダイヤキューブ本体 -->
+          <polygon points="60,28 100,48 92,94 60,110 28,94 20,48" fill="url(#diaPri)" stroke="#2A5878" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="60,28 100,48 60,60 20,48" fill="#FFF" opacity="0.5"/>
+          <!-- サイドリボン -->
+          <circle cx="24" cy="46" r="8" fill="#FF85B3" stroke="#5A3E4C" stroke-width="2.5"/>
+          <circle cx="96" cy="46" r="8" fill="#FF85B3" stroke="#5A3E4C" stroke-width="2.5"/>
+          ${kawaiiFace(60, 72, { eyeColor: '#244A66', mouth: 'happy', wink: true })}
+        </svg>`
+    },
+    {
+      id: 'miracle_pegasus',
+      name: 'ほしぞらペガサスぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#C4B5FD',
+      feel: '雲みたいに ふわぷに〜☁️🌟',
+      phrase: 'にじのそらへ とびだそう🦄✨',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pegG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF5FD"/>
+              <stop offset="50%" stop-color="#E9D5FF"/>
+              <stop offset="100%" stop-color="#BAE6FD"/>
+            </linearGradient>
+          </defs>
+          <!-- 大きな虹色の翼 -->
+          <path d="M26 70 C2 58 6 28 28 38 C16 20 38 18 44 42 Z" fill="#FFE8F6" stroke="#5C447A" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M94 70 C118 58 114 28 92 38 C104 20 82 18 76 42 Z" fill="#E0F7FF" stroke="#5C447A" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- ゴールデンツノ -->
+          <polygon points="60,6 52,30 68,30" fill="#FFD84D" stroke="#5C447A" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 本体 -->
+          <ellipse cx="60" cy="68" rx="38" ry="34" fill="url(#pegG)" stroke="#5C447A" stroke-width="4"/>
+          <!-- カラフルたてがみ -->
+          <path d="M36 42 Q48 28 60 38 Q72 28 84 42 Q72 50 60 44 Q48 50 36 42 Z" fill="#FF85C0" stroke="#5C447A" stroke-width="2.6"/>
+          <circle cx="48" cy="40" r="5.5" fill="#FFE066"/>
+          <circle cx="72" cy="40" r="5.5" fill="#7DD3FC"/>
+          ${kawaiiFace(60, 70, { eyeColor: '#483269', mouth: 'happy' })}
+        </svg>`
+    },
+    {
+      id: 'miracle_cake_palace',
+      name: 'レインボーケーキ城ぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#FF85B3',
+      feel: '3だん重ねの ふわとろケーキ🎂',
+      phrase: 'ノーミス おいわいパーティー🎉',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- 下段ケーキ -->
+          <rect x="16" y="72" width="88" height="32" rx="14" fill="#B5E8FF" stroke="#5A3E4C" stroke-width="3.8"/>
+          <!-- 中段ケーキ -->
+          <rect x="26" y="46" width="68" height="30" rx="12" fill="#FFE49E" stroke="#5A3E4C" stroke-width="3.8"/>
+          <!-- 上段ケーキ -->
+          <rect x="38" y="24" width="44" height="26" rx="10" fill="#FFB3D9" stroke="#5A3E4C" stroke-width="3.8"/>
+          <!-- クリーム -->
+          <path d="M26 52 Q36 58 46 52 Q56 58 66 52 Q76 58 94 52" fill="none" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+          <path d="M16 78 Q30 85 44 78 Q58 85 72 78 Q88 85 104 78" fill="none" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+          <!-- てっぺんの星＆いちご -->
+          <path d="M60 4 L64 14 L74 16 L66 22 L68 30 L60 25 L52 30 L54 22 L46 16 L56 14 Z" fill="#FFE066" stroke="#6B4C1E" stroke-width="2.4" stroke-linejoin="round"/>
+          ${kawaiiFace(60, 86, { eyeGap: 14, mouth: 'happy' })}
+        </svg>`
+    },
+    {
+      id: 'miracle_crystal_dragon',
+      name: 'クリスタルドラゴンぷに',
+      rarity: 'miracle',
+      exclusive: 'perfect',
+      color: '#D8B4FE',
+      feel: 'でんせつの オーロラぷにぷに🐉✨',
+      phrase: 'さいきょうの 九九マスターだね🌈',
+      svg: () => `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="crysDr" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A5F3FC"/>
+              <stop offset="50%" stop-color="#F5D0FE"/>
+              <stop offset="100%" stop-color="#FDE68A"/>
+            </linearGradient>
+          </defs>
+          <!-- ちょうちょみたいなオーロラ翼 -->
+          <path d="M26 66 C2 50 4 22 28 38 C18 68 8 88 28 84 Z" fill="#9AF0FF" stroke="#4A356B" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M94 66 C118 50 116 22 92 38 C102 68 112 88 92 84 Z" fill="#FFB3E6" stroke="#4A356B" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- クリスタルツノ -->
+          <polygon points="36,28 28,8 48,24" fill="#FFE066" stroke="#4A356B" stroke-width="3.2" stroke-linejoin="round"/>
+          <polygon points="84,28 92,8 72,24" fill="#FFE066" stroke="#4A356B" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- ドラゴン本体 -->
+          <rect x="24" y="24" width="72" height="76" rx="26" fill="url(#crysDr)" stroke="#4A356B" stroke-width="4"/>
+          <ellipse cx="48" cy="36" rx="16" ry="5" fill="#FFF" opacity="0.7"/>
+          <!-- 星クラウン -->
+          <path d="M60 12 L63 19 L70 21 L63 23 L60 30 L57 23 L50 21 L57 19 Z" fill="#FFE066" stroke="#6B4C1E" stroke-width="1.8"/>
+          ${kawaiiFace(60, 66, { eyeColor: '#3E275E', mouth: 'happy', wink: true })}
+        </svg>`
     }
   ];
 
@@ -731,6 +915,10 @@ window.PuniKuku = window.PuniKuku || {};
 
   function getPremiumList() {
     return LIST.filter((s) => s.exclusive === 'hard');
+  }
+
+  function getMiracleList() {
+    return LIST.filter((s) => s.exclusive === 'perfect');
   }
 
   // 通常ガチャ抽選（通常20種のみ・持っていないスクイーズが出やすい優しさ設計）
@@ -752,6 +940,14 @@ window.PuniKuku = window.PuniKuku || {};
     const prem = getPremiumList();
     const unowned = prem.filter((s) => !ownedMap[s.id]);
     const pool = unowned.length > 0 ? unowned : prem;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 🌈✨ ノーミスクリア専用 ミラクルガチャ（超プレミアム6種のみ・未所持を優先！）
+  function rollMiracleGacha(ownedMap) {
+    const mir = getMiracleList();
+    const unowned = mir.filter((s) => !ownedMap[s.id]);
+    const pool = unowned.length > 0 ? unowned : mir;
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -864,9 +1060,11 @@ window.PuniKuku = window.PuniKuku || {};
     RARITIES,
     getNormalList,
     getPremiumList,
+    getMiracleList,
     getById,
     rollGacha,
     rollPremiumGacha,
+    rollMiracleGacha,
     attachSquishyPhysics,
     spawnSquishParticles,
     getSquishyImage
