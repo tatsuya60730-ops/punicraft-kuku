@@ -107,17 +107,21 @@ window.PuniKuku = window.PuniKuku || {};
 
   // ================= ヘッダー更新 =================
   function syncHeader() {
-    $('gem-count').textContent = state.gems;
-    $('star-count').textContent = state.stars || 0;
+    if ($('gem-count')) $('gem-count').textContent = state.gems;
+    if ($('star-count')) $('star-count').textContent = state.stars || 0;
 
     const soundBtn = $('sound-toggle-btn');
-    soundBtn.textContent = state.settings.sound ? '🔊' : '🔇';
-    soundBtn.classList.toggle('muted', !state.settings.sound);
+    if (soundBtn) {
+      soundBtn.textContent = state.settings.sound ? '🔊' : '🔇';
+      soundBtn.classList.toggle('muted', !state.settings.sound);
+    }
 
     const bgmBtn = $('bgm-toggle-btn');
-    bgmBtn.textContent = state.settings.bgm ? '🎵' : '🎵';
-    bgmBtn.classList.toggle('muted', !state.settings.bgm);
-    bgmBtn.title = state.settings.bgm ? 'BGM オン（タップでオフ）' : 'BGM オフ（タップでオン）';
+    if (bgmBtn) {
+      bgmBtn.textContent = '🎵';
+      bgmBtn.classList.toggle('muted', !state.settings.bgm);
+      bgmBtn.title = state.settings.bgm ? 'BGM オン（タップでオフ）' : 'BGM オフ（タップでオン）';
+    }
 
     App.Sound.setEnabled(state.settings.sound);
     App.Sound.setBgmEnabled(state.settings.bgm);
@@ -261,38 +265,40 @@ window.PuniKuku = window.PuniKuku || {};
 
     // 🔥 むずかしい チャレンジコース群
     const hardGrid = $('hard-grid');
-    hardGrid.innerHTML = '';
-    for (const hc of App.Kuku.HARD_COURSES) {
-      const btn = document.createElement('button');
-      btn.className = 'hard-card';
-      btn.style.setProperty('--course-color', hc.color);
-      btn.innerHTML = `
-        <div class="course-icon">${hc.icon}</div>
-        <div class="course-info">
-          <span class="hard-badge">${hc.badge}</span>
-          <div class="course-title">${hc.name}</div>
-          <div class="course-desc">${hc.desc}</div>
-        </div>
-        <div class="hard-rewards">
-          <span class="star-reward-pill">🌟+${hc.rewardStars}</span>
-          <span class="course-reward">💎+${hc.rewardGems}</span>
-        </div>
-      `;
-      btn.addEventListener('click', () => {
-        App.Sound.playPop();
-        startQuiz({
-          mode: 'hard',
-          isHard: true,
-          hardCourseId: hc.id,
-          title: `${hc.icon} ${hc.name}`,
-          blockKey: hc.rewardBlock,
-          questions: App.Kuku.createHardQuestions(hc.id),
-          rewardGemsBase: hc.rewardGems,
-          rewardStarsBase: hc.rewardStars,
-          timeLimitSec: hc.timeLimitSec || 0
+    if (hardGrid) {
+      hardGrid.innerHTML = '';
+      for (const hc of App.Kuku.HARD_COURSES) {
+        const btn = document.createElement('button');
+        btn.className = 'hard-card';
+        btn.style.setProperty('--course-color', hc.color);
+        btn.innerHTML = `
+          <div class="course-icon">${hc.icon}</div>
+          <div class="course-info">
+            <span class="hard-badge">${hc.badge}</span>
+            <div class="course-title">${hc.name}</div>
+            <div class="course-desc">${hc.desc}</div>
+          </div>
+          <div class="hard-rewards">
+            <span class="star-reward-pill">🌟+${hc.rewardStars}</span>
+            <span class="course-reward">💎+${hc.rewardGems}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          App.Sound.playPop();
+          startQuiz({
+            mode: 'hard',
+            isHard: true,
+            hardCourseId: hc.id,
+            title: `${hc.icon} ${hc.name}`,
+            blockKey: hc.rewardBlock,
+            questions: App.Kuku.createHardQuestions(hc.id),
+            rewardGemsBase: hc.rewardGems,
+            rewardStarsBase: hc.rewardStars,
+            timeLimitSec: hc.timeLimitSec || 0
+          });
         });
-      });
-      hardGrid.appendChild(btn);
+        hardGrid.appendChild(btn);
+      }
     }
   }
 
@@ -623,8 +629,12 @@ window.PuniKuku = window.PuniKuku || {};
     `;
 
     // プレミアムガチャ・通常ガチャボタン表示制御
-    $('result-premium-gacha-btn').classList.toggle('hidden', (state.stars || 0) < 2);
-    $('result-gacha-btn').classList.toggle('hidden', state.gems < 30);
+    if ($('result-premium-gacha-btn')) {
+      $('result-premium-gacha-btn').classList.toggle('hidden', (state.stars || 0) < 2);
+    }
+    if ($('result-gacha-btn')) {
+      $('result-gacha-btn').classList.toggle('hidden', state.gems < 30);
+    }
     $('modal-result').classList.remove('hidden');
   }
 
@@ -736,11 +746,11 @@ window.PuniKuku = window.PuniKuku || {};
     const normalOwned = normalList.filter((s) => state.ownedSquishies[s.id]).length;
     const premOwned = premList.filter((s) => state.ownedSquishies[s.id]).length;
 
-    $('collection-count').textContent = `${normalOwned} / ${normalList.length}`;
-    $('premium-collection-count').textContent = `${premOwned} / ${premList.length}`;
+    if ($('collection-count')) $('collection-count').textContent = `${normalOwned} / ${normalList.length}`;
+    if ($('premium-collection-count')) $('premium-collection-count').textContent = `${premOwned} / ${premList.length}`;
 
-    renderSquishyCards($('premium-squishy-grid'), premList, true);
-    renderSquishyCards($('squishy-grid'), normalList, false);
+    if ($('premium-squishy-grid')) renderSquishyCards($('premium-squishy-grid'), premList, true);
+    if ($('squishy-grid')) renderSquishyCards($('squishy-grid'), normalList, false);
   }
 
   function openSquishyDetail(sqId) {
@@ -909,11 +919,11 @@ window.PuniKuku = window.PuniKuku || {};
 
   // ================= 設定・保護者レポート =================
   function openSettings() {
-    $('set-bgm').checked = state.settings.bgm;
-    $('set-sound').checked = state.settings.sound;
-    $('set-voice').checked = state.settings.voice;
-    $('set-reading-hint').checked = state.settings.showReadingHint;
-    $('set-input-mode').value = state.settings.inputMode;
+    if ($('set-bgm')) $('set-bgm').checked = state.settings.bgm;
+    if ($('set-sound')) $('set-sound').checked = state.settings.sound;
+    if ($('set-voice')) $('set-voice').checked = state.settings.voice;
+    if ($('set-reading-hint')) $('set-reading-hint').checked = state.settings.showReadingHint;
+    if ($('set-input-mode')) $('set-input-mode').value = state.settings.inputMode;
 
     const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
     let mastered = 0;
@@ -950,22 +960,26 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     $('brand-btn').addEventListener('click', () => switchTab('home'));
-    $('header-star-btn').addEventListener('click', () => {
-      switchTab('collection');
-      startGachaFlow('premium');
-    });
+    if ($('header-star-btn')) {
+      $('header-star-btn').addEventListener('click', () => {
+        switchTab('collection');
+        startGachaFlow('premium');
+      });
+    }
     $('header-gem-btn').addEventListener('click', () => {
       switchTab('collection');
       startGachaFlow('normal');
     });
 
-    $('bgm-toggle-btn').addEventListener('click', () => {
-      state.settings.bgm = !state.settings.bgm;
-      App.Storage.save(state);
-      App.Sound.unlockAudio();
-      syncHeader();
-      showToast(state.settings.bgm ? '🎵 BGM オンにしたよ！' : '🔇 BGM オフにしたよ');
-    });
+    if ($('bgm-toggle-btn')) {
+      $('bgm-toggle-btn').addEventListener('click', () => {
+        state.settings.bgm = !state.settings.bgm;
+        App.Storage.save(state);
+        App.Sound.unlockAudio();
+        syncHeader();
+        showToast(state.settings.bgm ? '🎵 BGM オンにしたよ！' : '🔇 BGM オフにしたよ');
+      });
+    }
 
     $('sound-toggle-btn').addEventListener('click', () => {
       state.settings.sound = !state.settings.sound;
@@ -1060,11 +1074,13 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     // 結果モーダル
-    $('result-premium-gacha-btn').addEventListener('click', () => {
-      $('modal-result').classList.add('hidden');
-      switchTab('collection');
-      startGachaFlow('premium');
-    });
+    if ($('result-premium-gacha-btn')) {
+      $('result-premium-gacha-btn').addEventListener('click', () => {
+        $('modal-result').classList.add('hidden');
+        switchTab('collection');
+        startGachaFlow('premium');
+      });
+    }
     $('result-gacha-btn').addEventListener('click', () => {
       $('modal-result').classList.add('hidden');
       switchTab('collection');
@@ -1128,7 +1144,9 @@ window.PuniKuku = window.PuniKuku || {};
 
     // ガチャ（通常＆プレミアム）
     $('gacha-pull-btn').addEventListener('click', () => startGachaFlow('normal'));
-    $('premium-gacha-pull-btn').addEventListener('click', () => startGachaFlow('premium'));
+    if ($('premium-gacha-pull-btn')) {
+      $('premium-gacha-pull-btn').addEventListener('click', () => startGachaFlow('premium'));
+    }
     $('voxel-chest').addEventListener('click', openGachaChest);
     $('gacha-close-btn').addEventListener('click', () => $('modal-gacha').classList.add('hidden'));
     $('gacha-set-partner-btn').addEventListener('click', () => {
@@ -1180,12 +1198,14 @@ window.PuniKuku = window.PuniKuku || {};
     });
 
     // 設定変更
-    $('set-bgm').addEventListener('change', (e) => {
-      state.settings.bgm = e.target.checked;
-      App.Storage.save(state);
-      App.Sound.unlockAudio();
-      syncHeader();
-    });
+    if ($('set-bgm')) {
+      $('set-bgm').addEventListener('change', (e) => {
+        state.settings.bgm = e.target.checked;
+        App.Storage.save(state);
+        App.Sound.unlockAudio();
+        syncHeader();
+      });
+    }
     $('set-sound').addEventListener('change', (e) => {
       state.settings.sound = e.target.checked;
       App.Storage.save(state);
