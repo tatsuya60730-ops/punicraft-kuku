@@ -93,7 +93,10 @@ window.PuniKuku = window.PuniKuku || {};
 
     // クイズ中だけスマホのボトムナビを隠して誤タップ防止
     const bnav = $('bottom-nav');
-    bnav.classList.toggle('hidden', tab === 'quiz');
+    if (bnav) bnav.classList.toggle('hidden', tab === 'quiz');
+
+    // 画面遷移時は常に先頭へスクロール（スマホでクイズ上部が隠れるのを防止）
+    window.scrollTo(0, 0);
 
     if (tab === 'home') renderHome();
     if (tab === 'craft') {

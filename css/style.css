@@ -282,6 +282,7 @@ button {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: 18px;
+  min-width: 0;
 }
 
 .btn {
@@ -780,6 +781,7 @@ button {
   background: #FEF3C7;
   color: #B45309;
   margin-bottom: 4px;
+  white-space: nowrap;
 }
 
 .hard-rewards {
@@ -1284,7 +1286,7 @@ button {
 /* ================= 3Dおへやクラフト画面 ================= */
 .craft-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -1614,7 +1616,7 @@ button {
 /* ================= 九九ひょう ================= */
 .chart-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -1665,22 +1667,24 @@ button {
 .dot.lv3 { background: linear-gradient(135deg, #FF85B3, #FFD84D); }
 
 .kuku-table-wrap {
+  width: 100%;
   overflow-x: auto;
   padding-bottom: 4px;
 }
 
 .kuku-table {
   display: grid;
-  grid-template-columns: 32px repeat(9, minmax(30px, 1fr));
+  grid-template-columns: 30px repeat(9, minmax(0, 1fr));
   gap: 4px;
-  min-width: 318px;
+  width: 100%;
 }
 
 .kt-head {
-  display: grid;
-  place-items: center;
-  height: 32px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  font-size: 12px;
   font-weight: 900;
   color: var(--pink-dark);
   background: var(--pink-soft);
@@ -1689,13 +1693,15 @@ button {
 
 .kt-cell {
   border: none;
-  height: 36px;
-  border-radius: 9px;
-  font-size: 13px;
+  padding: 0;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 900;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.1s;
 }
 
@@ -2141,6 +2147,44 @@ button {
   .dan-prog {
     font-size: 11px;
     padding: 2px 6px;
+  }
+
+  .chart-card {
+    padding: 12px 10px;
+  }
+
+  .kuku-table {
+    grid-template-columns: 22px repeat(9, minmax(0, 1fr));
+    gap: 2.5px;
+  }
+
+  .kt-head {
+    height: 26px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .kt-cell {
+    height: 30px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .tool-btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .tool-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tool-actions .btn-sm {
+    flex: 1;
+    padding: 7px 6px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }
 
