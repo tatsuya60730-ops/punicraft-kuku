@@ -2,6 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FF7EB3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=7" />
+  <link rel="stylesheet" href="./css/style.css?v=8" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -238,7 +241,7 @@
 
             <div class="room-expand-bar" id="room-expand-bar">
               <span class="room-size-pill" id="room-size-pill">🏝️ 6×6（Lv.1）</span>
-              <span class="room-expand-text" id="room-expand-text">あと 1かい ノーミスで 7×7 に ひろがるよ！</span>
+              <span class="room-expand-text" id="room-expand-text">むずかしい問題・4のだん以上のぼうけん・3〜9のだん(ばらばら初回)のノーミスで広がるよ！</span>
             </div>
 
             <div class="craft-canvas-wrap">
@@ -288,9 +291,9 @@
             <div class="card gacha-banner miracle-gacha-banner">
               <div class="gacha-banner-art">🏆🌈</div>
               <div class="gacha-banner-info">
-                <span class="miracle-tag">✨ ノーミスクリア 専用！</span>
+                <span class="miracle-tag">✨ むずかしめ ノーミスクリア専用！</span>
                 <h2>超プレミアム ミラクルガチャ</h2>
-                <p>1回もまちがえずにクリアでもらえる <strong>🏆ノーミスチケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種＆にじブロック</strong>をゲット！</p>
+                <p><strong>むずかしい問題・4のだん以上のぼうけん・3〜9のだん(ばらばら初回)</strong>のノーミスでもらえる <strong>🏆チケット2まい</strong>（いま <strong id="collection-tickets">0</strong>まい）で<strong>超プレミアム20種</strong>！</p>
               </div>
               <button class="btn btn-miracle btn-lg" id="miracle-gacha-pull-btn">
                 🏆2で ひく！
@@ -489,7 +492,8 @@
         </div>
       </div>
 
-      <div class="settings-footer">
+      <div class="settings-footer" style="justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sky btn-sm" id="force-update-btn">🔄 さいしんばんに 更新 (v8)</button>
         <button class="btn btn-danger-soft btn-sm" id="reset-data-btn">データを さいしょからにする</button>
       </div>
     </div>
@@ -499,14 +503,14 @@
   <div class="toast hidden" id="toast"></div>
 
   <!-- スクリプト（file:// でも http:// でもそのまま動く構成・キャッシュバスティング付き） -->
-  <script defer src="./js/kuku.js?v=7"></script>
-  <script defer src="./js/craft_items.js?v=7"></script>
-  <script defer src="./js/storage.js?v=7"></script>
-  <script defer src="./js/sound.js?v=7"></script>
-  <script defer src="./js/squishies.js?v=7"></script>
-  <script defer src="./js/squishies_extra.js?v=7"></script>
-  <script defer src="./js/squishies_1000.js?v=7"></script>
-  <script defer src="./js/craft.js?v=7"></script>
-  <script defer src="./js/app.js?v=7"></script>
+  <script defer src="./js/kuku.js?v=8"></script>
+  <script defer src="./js/craft_items.js?v=8"></script>
+  <script defer src="./js/storage.js?v=8"></script>
+  <script defer src="./js/sound.js?v=8"></script>
+  <script defer src="./js/squishies.js?v=8"></script>
+  <script defer src="./js/squishies_extra.js?v=8"></script>
+  <script defer src="./js/squishies_1000.js?v=8"></script>
+  <script defer src="./js/craft.js?v=8"></script>
+  <script defer src="./js/app.js?v=8"></script>
 </body>
 </html>

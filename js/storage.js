@@ -93,7 +93,8 @@ window.PuniKuku = window.PuniKuku || {};
       gems: 20, // あと10こで最初のガチャができるワクワク設計！
       stars: 0, // むずかしい問題クリアで貯まる「プレミアムスター」
       perfectTickets: 0, // ノーミスクリア専用「ノーミスチケット🏆」
-      perfectClears: 0, // ノーミス達成回数
+      perfectClears: 0, // 対象コースでのノーミス達成回数（おへや拡張カウント）
+      claimedDanPerfect: {}, // 3〜9のだん(ばらばら)で初回ノーミス済みの段を記録
       roomSize: 6, // 6x6 からスタート → ノーミスで最大 10x10 に拡張！
       totalAnswered: 0,
       totalCorrect: 0,
@@ -131,6 +132,7 @@ window.PuniKuku = window.PuniKuku || {};
       merged.blocks = Object.assign(base.blocks, parsed.blocks || {});
       merged.ownedSquishies = Object.assign({}, base.ownedSquishies, parsed.ownedSquishies || {});
       merged.ownedMcItems = Object.assign({}, base.ownedMcItems, parsed.ownedMcItems || {});
+      merged.claimedDanPerfect = Object.assign({}, parsed.claimedDanPerfect || {});
       if (!Array.isArray(merged.room) || merged.room.length === 0) {
         merged.room = createDefaultRoom(merged.roomSize || 6);
       }

@@ -192,11 +192,19 @@ window.PuniKuku = window.PuniKuku || {};
     for (let d = 1; d <= 9; d++) {
       const theme = App.Kuku.DAN_THEMES[d];
       const prog = App.Storage.getDanProgress(state, d);
+      const danClaimed = !!(state.claimedDanPerfect && state.claimedDanPerfect[d]);
       const btn = document.createElement('button');
       btn.className = 'dan-card';
       btn.style.setProperty('--dan-color', theme.color);
       btn.style.setProperty('--dan-bg', theme.bg);
+      const trophyTag =
+        d >= 3 && selectedOrder === 'random'
+          ? danClaimed
+            ? '<span class="dan-trophy done">🏆 ずみ</span>'
+            : '<span class="dan-trophy">🏆 初回</span>'
+          : '';
       btn.innerHTML = `
+        ${trophyTag}
         <span class="dan-icon">${theme.icon}</span>
         <span class="dan-title">${theme.name}</span>
         <span class="dan-sub">${theme.sub}</span>
@@ -257,6 +265,7 @@ window.PuniKuku = window.PuniKuku || {};
     courseGrid.appendChild(weakBtn);
 
     for (const c of App.Kuku.ADVENTURE_COURSES) {
+      const trophyOk = c.id !== 'meadow';
       const btn = document.createElement('button');
       btn.className = 'course-card';
       btn.style.setProperty('--course-color', c.color);
@@ -266,7 +275,10 @@ window.PuniKuku = window.PuniKuku || {};
           <div class="course-title">${c.name}</div>
           <div class="course-desc">${c.desc}</div>
         </div>
-        <div class="course-reward">💎+${c.rewardGems}</div>
+        <div class="hard-rewards">
+          ${trophyOk ? '<span class="trophy-badge-mini">🏆 ノーミス対象</span>' : ''}
+          <div class="course-reward">💎+${c.rewardGems}</div>
+        </div>
       `;
       btn.addEventListener('click', () => {
         App.Sound.playPop();
@@ -301,6 +313,7 @@ window.PuniKuku = window.PuniKuku || {};
             <div class="course-desc">${hc.desc}</div>
           </div>
           <div class="hard-rewards">
+            <span class="trophy-badge-mini">🏆+2 ノーミス</span>
             <span class="star-reward-pill">🌟+${hc.rewardStars}</span>
             <span class="course-reward">💎+${hc.rewardGems}</span>
           </div>
@@ -592,6 +605,45 @@ window.PuniKuku = window.PuniKuku || {};
     }
   }
 
+  // ノーミスチケット🏆・おへや拡張🏝️の対象判定（かんたんな問題ばかりでの連打を防止）
+  function evaluateNoMissEligibility(cfg) {
+    if (cfg.mode === 'hard') {
+      return { eligible: true, tickets: 2, reason: '' };
+    }
+    if (cfg.mode === 'course') {
+      if (cfg.courseId === 'meadow') {
+        return {
+          eligible: false,
+          tickets: 0,
+          reason: '「4のだん以上の ぼうけん」「むずかしいチャレンジ」「3〜9のだん(ばらばら初回)」の ノーミスで 🏆チケット＆おへや拡張が もらえるよ！'
+        };
+      }
+      return { eligible: true, tickets: 1, reason: '' };
+    }
+    if (cfg.mode === 'dan') {
+      if (cfg.dan < 3 || cfg.order !== 'random') {
+        return {
+          eligible: false,
+          tickets: 0,
+          reason: '🏆チケット＆おへや拡張は「3〜9のだん(ばらばら・初回)」「4のだん以上のぼうけん」「むずかしいチャレンジ」の ノーミスでもらえるよ！'
+        };
+      }
+      if (state.claimedDanPerfect && state.claimedDanPerfect[cfg.dan]) {
+        return {
+          eligible: false,
+          tickets: 0,
+          reason: `${cfg.dan}のだん(ばらばら)の 🏆は ゲットずみだよ！ほかの段や ぼうけん・むずかしいチャレンジで ノーミスを めざそう✨`
+        };
+      }
+      return { eligible: true, tickets: 1, markDan: cfg.dan, reason: '' };
+    }
+    return {
+      eligible: false,
+      tickets: 0,
+      reason: '🏆チケット＆おへや拡張は「3〜9のだん(ばらばら・初回)」「4のだん以上のぼうけん」「むずかしいチャレンジ」の ノーミスでもらえるよ！'
+    };
+  }
+
   function finishQuiz() {
     stopQuizTimer();
     const total = quiz.config.questions.length;
@@ -599,8 +651,11 @@ window.PuniKuku = window.PuniKuku || {};
     const rate = Math.round((correct / total) * 100);
     const starsLabel = rate === 100 ? '⭐⭐⭐' : rate >= 70 ? '⭐⭐' : '⭐';
 
-    // 報酬計算（ダイヤ＋マイクラブロック＋むずかしい問題なら🌟＋ノーミスなら🏆チケット＆超レアブロック！）
+    // 報酬計算（ダイヤ＋マイクラブロック＋むずかしい問題なら🌟＋対象コースのノーミスなら🏆チケット＆おへや拡張！）
     const isNoMiss = correct === total && total > 0;
+    const noMissCheck = isNoMiss ? evaluateNoMissEligibility(quiz.config) : { eligible: false, tickets: 0, reason: '' };
+    const countsForNoMissReward = isNoMiss && noMissCheck.eligible;
+
     const gemBonus = Math.round(quiz.config.rewardGemsBase * (0.5 + 0.5 * (correct / total))) + quiz.maxCombo;
     let earnedStars = 0;
     let earnedTickets = 0;
@@ -614,23 +669,26 @@ window.PuniKuku = window.PuniKuku || {};
       state.hardClears = (state.hardClears || 0) + 1;
     }
 
-    if (isNoMiss) {
-      // むずかしい問題ノーミスならチケット2まい（すぐミラクルガチャが引ける！）、通常ノーミスなら1まい
-      earnedTickets = quiz.config.isHard ? 2 : 1;
+    if (countsForNoMissReward) {
+      earnedTickets = noMissCheck.tickets;
       state.perfectTickets = (state.perfectTickets || 0) + earnedTickets;
       state.perfectClears = (state.perfectClears || 0) + 1;
-      // ノーミス限定のおへや用・超レアブロックもプレゼント！
+      if (noMissCheck.markDan) {
+        state.claimedDanPerfect = state.claimedDanPerfect || {};
+        state.claimedDanPerfect[noMissCheck.markDan] = true;
+      }
       const rareBlocks = ['rainbow_block', 'heart_crystal', 'ribbon_gift'];
       miracleBlockKey = rareBlocks[Math.floor(Math.random() * rareBlocks.length)];
       state.blocks[miracleBlockKey] = (state.blocks[miracleBlockKey] || 0) + 2;
     }
 
-    // 🏝️ ノーミス回数に応じて おへやを自動拡張！
+    // 🏝️ 対象コースのノーミス回数に応じて おへやを自動拡張！
     const expandResult = App.Storage.syncRoomExpansion(state);
 
-    // 🐾 マイクラ風キャラ・アイテムのアンロックごほうび（未所持があればクリアで1つプレゼント！）
+    // 🐾 マイクラ風キャラ・アイテムのアンロックごほうび（むずかしい問題 or 対象ノーミス or 3のだん以上のクリアで1つプレゼント！）
     let unlockedMcItem = null;
-    if (App.CraftItems && (isNoMiss || quiz.config.isHard || rate >= 70)) {
+    const canUnlockMc = countsForNoMissReward || quiz.config.isHard || (quiz.config.mode === 'course' && rate >= 70) || (quiz.config.mode === 'dan' && quiz.config.dan >= 3 && rate >= 80);
+    if (App.CraftItems && canUnlockMc) {
       const lockedMc = App.CraftItems.getLockedList(state.ownedMcItems || {});
       if (lockedMc.length > 0) {
         unlockedMcItem = lockedMc[Math.floor(Math.random() * lockedMc.length)];
@@ -653,7 +711,7 @@ window.PuniKuku = window.PuniKuku || {};
     App.Storage.save(state);
     syncHeader();
 
-    if (isNoMiss) {
+    if (countsForNoMissReward) {
       App.Sound.playMiracleFanfare();
       launchConfetti(26);
     } else if (quiz.config.isHard) {
@@ -663,11 +721,13 @@ window.PuniKuku = window.PuniKuku || {};
     }
 
     $('quiz-progress-fill').style.width = '100%';
-    $('result-stars').textContent = isNoMiss ? '🏆🌈👑' : starsLabel;
-    $('result-title').textContent = isNoMiss
+    $('result-stars').textContent = countsForNoMissReward ? '🏆🌈👑' : starsLabel;
+    $('result-title').textContent = countsForNoMissReward
       ? quiz.config.isHard
         ? 'ちょうすごい！ むずかしい ノーミス！！🌈'
         : 'ノーミスクリア！！ パーフェクト🏆'
+      : isNoMiss
+      ? 'パーフェクト！ だいせいこう👑'
       : quiz.config.isHard
       ? 'むずかしい問題 クリア！🔥'
       : 'よく がんばったね！✨';
@@ -690,6 +750,9 @@ window.PuniKuku = window.PuniKuku || {};
     const mcItemChip = unlockedMcItem
       ? `<div class="reward-chip" style="background:#EAF3FF;border-color:#60A5FA;color:#1E4B87;">🐾 キャラ・アイテムGET：${unlockedMcItem.name}！</div>`
       : '';
+    const infoNote = isNoMiss && !countsForNoMissReward && noMissCheck.reason
+      ? `<div class="result-hint-note">💡 ${noMissCheck.reason}</div>`
+      : '';
 
     $('reward-box').innerHTML = `
       ${expandChip}
@@ -700,6 +763,7 @@ window.PuniKuku = window.PuniKuku || {};
       <div class="reward-chip">💎 ダイヤ +${gemBonus}</div>
       <div class="reward-chip">${mbDef.icon} ${mbDef.name} +${mainBlockQty}</div>
       <div class="reward-chip">${bbDef.icon} ${bbDef.name} +${bonusBlockQty}</div>
+      ${infoNote}
     `;
 
     // ミラクル・プレミアム・通常ガチャボタン表示制御
@@ -739,7 +803,7 @@ window.PuniKuku = window.PuniKuku || {};
     if ($('room-expand-text')) {
       if (next) {
         const remain = Math.max(1, next.minPerfect - (state.perfectClears || 0));
-        $('room-expand-text').textContent = `あと ${remain}かい ノーミスで ${next.grid}×${next.grid} に ひろがるよ！`;
+        $('room-expand-text').textContent = `あと ${remain}かい 対象ノーミスで ${next.grid}×${next.grid} に！（むずかしい・4のだん以上・ばらばら初回）`;
       } else {
         $('room-expand-text').textContent = '👑 MAXひろさ たっせい！ じゆうに つくろう！';
       }
@@ -1207,7 +1271,7 @@ window.PuniKuku = window.PuniKuku || {};
       });
     });
 
-    // ホーム：出題順切替
+    // ホーム：出題順切替（ばらばら選択時に3〜9のだんの🏆初回バッジを更新！）
     document.querySelectorAll('#order-pills .order-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedOrder = btn.dataset.order;
@@ -1215,6 +1279,7 @@ window.PuniKuku = window.PuniKuku || {};
           b.classList.toggle('active', b === btn)
         );
         App.Sound.playPop();
+        renderHome();
       });
     });
 
@@ -1491,6 +1556,12 @@ window.PuniKuku = window.PuniKuku || {};
       App.Storage.save(state);
       renderHome();
     });
+    if ($('force-update-btn')) {
+      $('force-update-btn').addEventListener('click', () => {
+        const base = window.location.href.split('?')[0];
+        window.location.replace(`${base}?t=${Date.now()}`);
+      });
+    }
     $('reset-data-btn').addEventListener('click', () => {
       if (confirm('ほんとうに 九九のきろく・スクイーズ・おへやを さいしょからにしますか？')) {
         state = App.Storage.reset();
