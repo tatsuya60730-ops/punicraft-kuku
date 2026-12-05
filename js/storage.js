@@ -95,6 +95,7 @@ window.PuniKuku = window.PuniKuku || {};
       perfectTickets: 0, // ノーミスクリア専用「ノーミスチケット🏆」
       perfectClears: 0, // 対象コースでのノーミス達成回数（おへや拡張カウント）
       claimedDanPerfect: {}, // 3〜9のだん(ばらばら)で初回ノーミス済みの段を記録
+      danClears: {}, // dan -> { asc: { cleared, master, best }, desc: {...}, random: {...} }
       roomSize: 6, // 6x6 からスタート → ノーミスで最大 10x10 に拡張！
       totalAnswered: 0,
       totalCorrect: 0,
@@ -133,6 +134,7 @@ window.PuniKuku = window.PuniKuku || {};
       merged.ownedSquishies = Object.assign({}, base.ownedSquishies, parsed.ownedSquishies || {});
       merged.ownedMcItems = Object.assign({}, base.ownedMcItems, parsed.ownedMcItems || {});
       merged.claimedDanPerfect = Object.assign({}, parsed.claimedDanPerfect || {});
+      merged.danClears = Object.assign({}, parsed.danClears || {});
       if (!Array.isArray(merged.room) || merged.room.length === 0) {
         merged.room = createDefaultRoom(merged.roomSize || 6);
       }
@@ -202,6 +204,42 @@ window.PuniKuku = window.PuniKuku || {};
     return mastered;
   }
 
+  function recordDanClear(state, dan, order, correctCount, totalCount) {
+    if (!dan || !order) return { newlyMastered: false, newlyAllMastered: false };
+    state.danClears = state.danClears || {};
+    if (!state.danClears[dan]) {
+      state.danClears[dan] = {};
+    }
+    const prev = state.danClears[dan][order] || { cleared: false, master: false, best: 0 };
+    const wasAll = isDanAllMastered(state, dan);
+    const isMaster = correctCount >= totalCount && totalCount > 0;
+    const newlyMastered = isMaster && !prev.master;
+
+    state.danClears[dan][order] = {
+      cleared: true,
+      master: prev.master || isMaster,
+      best: Math.max(prev.best || 0, correctCount)
+    };
+
+    const nowAll = isDanAllMastered(state, dan);
+    save(state);
+    return { newlyMastered, newlyAllMastered: nowAll && !wasAll };
+  }
+
+  function getDanOrderStatus(state, dan, order) {
+    const entry = state.danClears && state.danClears[dan] && state.danClears[dan][order];
+    if (!entry) return { cleared: false, master: false, best: 0 };
+    return { cleared: !!entry.cleared, master: !!entry.master, best: entry.best || 0 };
+  }
+
+  function isDanAllMastered(state, dan) {
+    return (
+      getDanOrderStatus(state, dan, 'asc').master &&
+      getDanOrderStatus(state, dan, 'desc').master &&
+      getDanOrderStatus(state, dan, 'random').master
+    );
+  }
+
   App.Storage = {
     ROOM_LEVELS,
     getRoomLevelInfo,
@@ -211,6 +249,9 @@ window.PuniKuku = window.PuniKuku || {};
     reset,
     createDefaultRoom,
     recordAnswer,
+    recordDanClear,
+    getDanOrderStatus,
+    isDanAllMastered,
     getMasteryLevel,
     getDanProgress
   };

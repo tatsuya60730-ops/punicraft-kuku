@@ -186,29 +186,64 @@ window.PuniKuku = window.PuniKuku || {};
       btn.classList.toggle('active', btn.dataset.input === state.settings.inputMode);
     });
 
+    // モード別マスター称号定義
+    const ORDER_META = {
+      asc: { title: '⭐ じゅんばんマスター', short: 'じゅん' },
+      desc: { title: '🔄 ぎゃくマスター', short: 'ぎゃく' },
+      random: { title: '👑 ばらばらマスター', short: 'ばら' }
+    };
+
     // 段別カード (1〜9のだん)
     const danGrid = $('dan-grid');
     danGrid.innerHTML = '';
     for (let d = 1; d <= 9; d++) {
       const theme = App.Kuku.DAN_THEMES[d];
-      const prog = App.Storage.getDanProgress(state, d);
+      const ascSt = App.Storage.getDanOrderStatus(state, d, 'asc');
+      const descSt = App.Storage.getDanOrderStatus(state, d, 'desc');
+      const randSt = App.Storage.getDanOrderStatus(state, d, 'random');
+      const curSt = selectedOrder === 'asc' ? ascSt : selectedOrder === 'desc' ? descSt : randSt;
+      const allMastered = ascSt.master && descSt.master && randSt.master;
       const danClaimed = !!(state.claimedDanPerfect && state.claimedDanPerfect[d]);
+
       const btn = document.createElement('button');
-      btn.className = 'dan-card';
+      btn.className = `dan-card${allMastered ? ' dan-all-master' : ''}`;
       btn.style.setProperty('--dan-color', theme.color);
       btn.style.setProperty('--dan-bg', theme.bg);
+
       const trophyTag =
         d >= 3 && selectedOrder === 'random'
           ? danClaimed
             ? '<span class="dan-trophy done">🏆 ずみ</span>'
             : '<span class="dan-trophy">🏆 初回</span>'
+          : allMastered
+          ? '<span class="dan-trophy all-crown">🌈 全制覇</span>'
           : '';
+
+      // いま選択中モードのステータス称号
+      let curBadgeHtml = '';
+      if (curSt.master) {
+        curBadgeHtml = `<span class="dan-prog master-${selectedOrder}">${ORDER_META[selectedOrder].title}</span>`;
+      } else if (curSt.cleared) {
+        curBadgeHtml = `<span class="dan-prog cleared">✨ クリア (${curSt.best}/9)</span>`;
+      } else {
+        curBadgeHtml = `<span class="dan-prog pending">チャレンジ！</span>`;
+      }
+
+      // 3モード達成ピル（どれをクリア/マスターしたか一目でわかる！）
+      const pillClass = (st, key) =>
+        st.master ? `mode-pill master-${key}` : st.cleared ? 'mode-pill cleared' : 'mode-pill';
+
       btn.innerHTML = `
         ${trophyTag}
         <span class="dan-icon">${theme.icon}</span>
         <span class="dan-title">${theme.name}</span>
         <span class="dan-sub">${theme.sub}</span>
-        <span class="dan-prog">${prog === 9 ? '👑 マスター！' : `${prog} / 9`}</span>
+        ${curBadgeHtml}
+        <div class="dan-mode-pills" aria-label="モード別クリア状況">
+          <span class="${pillClass(ascSt, 'asc')}"><i class="mp-ic">${ascSt.master ? '⭐' : ascSt.cleared ? '✓' : '・'}</i><span>じゅん</span></span>
+          <span class="${pillClass(descSt, 'desc')}"><i class="mp-ic">${descSt.master ? '🔄' : descSt.cleared ? '✓' : '・'}</i><span>ぎゃく</span></span>
+          <span class="${pillClass(randSt, 'random')}"><i class="mp-ic">${randSt.master ? '👑' : randSt.cleared ? '✓' : '・'}</i><span>ばら</span></span>
+        </div>
       `;
       btn.addEventListener('click', () => {
         App.Sound.playPop();
@@ -682,6 +717,12 @@ window.PuniKuku = window.PuniKuku || {};
       state.blocks[miracleBlockKey] = (state.blocks[miracleBlockKey] || 0) + 2;
     }
 
+    // 段別モード（じゅんばん・ぎゃく・ばらばら）ごとのマスター称号を記録
+    let danMasterInfo = { newlyMastered: false, newlyAllMastered: false };
+    if (quiz.config.mode === 'dan') {
+      danMasterInfo = App.Storage.recordDanClear(state, quiz.config.dan, quiz.config.order, correct, total);
+    }
+
     // 🏝️ 対象コースのノーミス回数に応じて おへやを自動拡張！
     const expandResult = App.Storage.syncRoomExpansion(state);
 
@@ -750,11 +791,25 @@ window.PuniKuku = window.PuniKuku || {};
     const mcItemChip = unlockedMcItem
       ? `<div class="reward-chip" style="background:#EAF3FF;border-color:#60A5FA;color:#1E4B87;">🐾 キャラ・アイテムGET：${unlockedMcItem.name}！</div>`
       : '';
+    const orderTitleMap = {
+      asc: '⭐ じゅんばんマスター',
+      desc: '🔄 ぎゃくマスター',
+      random: '👑 ばらばらマスター'
+    };
+    const masterTitleChip =
+      quiz.config.mode === 'dan' && isNoMiss
+        ? `<div class="reward-chip" style="background:linear-gradient(135deg,#FEF3C7,#FFE4F3);border-color:#F59E0B;color:#92400E;">${quiz.config.dan}のだん ${orderTitleMap[quiz.config.order]}${danMasterInfo.newlyMastered ? ' NEW!' : ''}</div>`
+        : '';
+    const allMasterChip = danMasterInfo.newlyAllMastered
+      ? `<div class="reward-chip" style="background:linear-gradient(135deg,#FCE7F3,#FEF3C7,#DBEAFE);border-color:#EC4899;color:#BE185D;">🌈 ${quiz.config.dan}のだん 3モード全制覇！！</div>`
+      : '';
     const infoNote = isNoMiss && !countsForNoMissReward && noMissCheck.reason
       ? `<div class="result-hint-note">💡 ${noMissCheck.reason}</div>`
       : '';
 
     $('reward-box').innerHTML = `
+      ${allMasterChip}
+      ${masterTitleChip}
       ${expandChip}
       ${ticketChip}
       ${mcItemChip}
